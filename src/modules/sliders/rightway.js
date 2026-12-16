@@ -3,6 +3,9 @@ import EmblaCarousel from "embla-carousel";
 import { freezeAndDestroy, requireElement } from "../../dom.js";
 import { buildDots } from "./slider-controls.js";
 
+// Turns the Rightway card grid into a slider with dots on screens too narrow for
+// the grid, and takes it apart again above that width.
+
 const rightwayConfig = {
 	sliderSelector: ".rightway_slider",
 	layoutSelector: ".rightway_layout",

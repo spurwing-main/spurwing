@@ -1,5 +1,9 @@
 import Swiper from "../../swiper.js";
 
+// Turns a testimonial list into a cross-fading quote that moves on by itself, and
+// reports its progress as --quote-progress for the line under the card. One quote
+// stays as it is. Reduced motion gets no autoplay and no line.
+
 const quoteFadeConfig = {
 	rootSelector: ".dc-quote",
 	wrapperSelector: ".w-dyn-items",

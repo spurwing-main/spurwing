@@ -1,3 +1,6 @@
+// Reveals work and team cards as they enter the screen, staggering each grid so
+// they arrive on a diagonal. Reduced motion shows every card at once.
+
 const cardRevealConfig = {
 	// Cards reveal when these enter the viewport.
 	itemSelectors: [".work_list-item", ".team_item"],

@@ -39,8 +39,8 @@ import { arrive, depart, open, SLIDE } from "./faq.js";
  * the send arrow takes the slot while the reader is in the box or it holds a
  * question. The Designer's CSS owns that swap, so it holds before this runs.
  *
- * Questions go to the Worker at `config.endpoint` (worker/ in this repo), which
- * answers only from spurwing.co.uk and sends server-sent events:
+ * Questions go to the Worker at `config.endpoint` (its code is not in this
+ * repo), which answers only from spurwing.co.uk and sends server-sent events:
  *   sources  [{ title, url }]   the pages it found, before any of the answer
  *   token    "text"             the next piece of the answer
  *   cited    [{ title, url }]   the pages the finished answer drew on

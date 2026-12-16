@@ -1,5 +1,8 @@
 import { animate, inView } from "motion";
 
+// Fades the blur over the Approach hero out as the reader scrolls into the
+// capabilities section, and back in when they leave it.
+
 export function initApproachHero(root = document, { signal } = {}) {
 	const section = root.querySelector(".section_caps");
 

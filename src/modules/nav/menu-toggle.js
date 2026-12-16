@@ -1,5 +1,8 @@
 import { keyActivates } from "../../dom.js";
 
+// Opens and closes the phone menu. It closes itself when a navigation starts,
+// which releases the scroll lock before the next page scrolls.
+
 const menuToggleConfig = {
 	triggerSelector: ".nav_menu-wrap",
 	managedSelectors: [".nav_layout", ".nav_menu", ".nav_menu-wrap"],

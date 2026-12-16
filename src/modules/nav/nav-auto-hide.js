@@ -1,3 +1,7 @@
+// Hides the nav on the way down and brings it back once the reader has scrolled
+// up far enough to mean it. It stays put at the top of the page, while the menu is
+// open, and while focus is inside it.
+
 const navAutoHideConfig = {
 	navSelector: ".nav",
 	hiddenClass: "is-hidden",

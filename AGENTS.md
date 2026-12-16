@@ -1,15 +1,8 @@
-# Spurwing public code
+# Working in this repo
 
-This repository contains browser-readable site code. Read the project's
-[private README](../private/README.md),
-[working rules](../private/AGENTS.md) and
-[build guide](../private/BUILD.md) before changing code.
-General setup guidance lives in
-[webflow-sops](../../webflow-sops/guides/project-setup.md#project-folders-).
+Read [README.md](README.md) first, then the comment at the top of the file you are changing.
 
-Run npm and Git commands from this folder. Reviewed project records belong in
-`../private/`; temporary work and raw evidence belong in `../local/`.
-Do not commit private records, credentials, correspondence or raw exports here.
-Preserve unrelated changes. A local code change does not authorise committing,
-pushing, deployment or publication. Use shell/filesystem tools for repository
-work; do not use the VS Code UI.
+- This repo is public. No client data, private notes, credentials or raw exports.
+- Run `npm test` before each commit. It fails if `dist/bundle.js` was not rebuilt.
+- Changing code does not include permission to commit, push, or publish.
+- Keep unrelated changes out of the commit.

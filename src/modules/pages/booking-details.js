@@ -2,6 +2,11 @@ import { animate, stagger } from "motion";
 
 import { trackBooking } from "../../visit-source.js";
 
+// Builds the booking confirmation from the cal.com query parameters: attendee,
+// times and reschedule link. A row with no value stays hidden. It counts the
+// booking once through visit-source.js, then takes the visitor's name and email
+// out of the address, so a refresh shows the page without them.
+
 export function initBookingDetails(root = document) {
 	const section = root.querySelector(".section_booking-details");
 

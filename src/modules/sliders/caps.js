@@ -3,6 +3,10 @@ import EmblaCarousel from "embla-carousel";
 import { claimOnce, freezeAndDestroy } from "../../dom.js";
 import { buildDots } from "./slider-controls.js";
 
+// The capability carousels on /approach, built on the shared .embla markup: dots,
+// and autoplay that only runs while the slider is on screen and the pointer is
+// away.
+
 const capsConfig = {
 	sliderSelector: ".embla",
 	containerSelector: ".embla__container",

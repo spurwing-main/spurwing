@@ -1,5 +1,8 @@
 import { claimOnce, press } from "../../dom.js";
 
+// Copies a .copy_component's own text on click and ticks its icon for two
+// seconds. No tick where the clipboard is unavailable, as nothing was copied.
+
 const copyConfig = {
 	componentSelector: ".copy_component",
 	iconSelector: ".copy_icon-svg",

@@ -9,6 +9,14 @@
 // booking should carry are saved as "spw_booking"; the cal.com embed on
 // /discovery-call reads them itself when it builds the form, so the calendar
 // never waits for this code and nothing is written into the page's address.
+//
+// A link with no utm gets google/bing and cpc for an ad click, the referring
+// site with organic or referral, or direct. cal.com saves the utm values with
+// no setup, so utm_content carries every field in one line until the booking
+// form has a hidden question named after each field.
+//
+// Clarity loads only after Accept, and withdrawing analytics removes its
+// cookies (consentv2). A page Chrome prerenders but never shows is not counted.
 
 const visitKey = "spw_visit";
 const fieldsKey = "spw_booking";

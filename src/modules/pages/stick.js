@@ -1,4 +1,4 @@
-// The sticky list on /approach marks whichever item sits nearest the middle of
+// The sticky list on /about marks whichever item sits nearest the middle of
 // the viewport. Desktop only: below the breakpoint the list reads straight
 // through and nothing is highlighted.
 

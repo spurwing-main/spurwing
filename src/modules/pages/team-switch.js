@@ -1,3 +1,6 @@
+// Switches the team section between its groups, cross-fading with a view
+// transition where the browser has one.
+
 const teamSwitchConfig = {
 	switchSelector: ".team_switch",
 	sectionSelector: ".section_team",

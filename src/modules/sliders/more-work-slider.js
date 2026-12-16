@@ -2,6 +2,10 @@ import { claimOnce, keyActivates, requireElement } from "../../dom.js";
 import Swiper from "../../swiper.js";
 import { buildDots, grabCursor } from "./slider-controls.js";
 
+// The "More selected work" slider (.section_work-slide), on most pages and in the
+// Work menu. Slides are all as wide as the widest card, and the first and last line
+// up with the text column while the row runs edge to edge.
+
 const moreWorkSliderConfig = {
 	sectionSelector: ".section_work-slide",
 	viewportSelector: ".work-slide_swiper",
