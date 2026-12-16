@@ -4,7 +4,7 @@ const embla = vi.hoisted(() => ({ create: vi.fn(), api: null, handlers: {} }));
 
 vi.mock("embla-carousel", () => ({ default: embla.create }));
 
-import { initWorkSlider } from "./work-slider.js";
+import { initCaseStudySlider } from "./case-study-slider.js";
 
 function section(count) {
 	const cards = Array.from({ length: count })
@@ -25,7 +25,7 @@ function section(count) {
 
 const $ = (selector) => document.querySelector(selector);
 
-describe("initWorkSlider", () => {
+describe("initCaseStudySlider", () => {
 	beforeEach(() => {
 		embla.handlers = {};
 		embla.api = {
@@ -53,7 +53,7 @@ describe("initWorkSlider", () => {
 	it("makes the Collection List's items the row, through the wrapper between", () => {
 		document.body.innerHTML = section(3);
 
-		initWorkSlider();
+		initCaseStudySlider();
 
 		const [viewport, options] = embla.create.mock.calls[0];
 
@@ -65,8 +65,8 @@ describe("initWorkSlider", () => {
 	it("sets each section up once, however often it runs", () => {
 		document.body.innerHTML = section(3);
 
-		initWorkSlider();
-		initWorkSlider();
+		initCaseStudySlider();
+		initCaseStudySlider();
 
 		expect(embla.create).toHaveBeenCalledOnce();
 	});
@@ -74,7 +74,7 @@ describe("initWorkSlider", () => {
 	it("leaves a single card as it is", () => {
 		document.body.innerHTML = section(1);
 
-		initWorkSlider();
+		initCaseStudySlider();
 
 		expect(embla.create).not.toHaveBeenCalled();
 		expect($("[data-work-slider]").hasAttribute("data-work-slider-ready")).toBe(false);
@@ -83,7 +83,7 @@ describe("initWorkSlider", () => {
 	it("disables the arrow that has nowhere to go, and moves with the other", () => {
 		document.body.innerHTML = section(3);
 
-		initWorkSlider();
+		initCaseStudySlider();
 
 		expect($('[data-slider-arrow="prev"]').getAttribute("aria-disabled")).toBe("true");
 		expect($('[data-slider-arrow="prev"]').getAttribute("tabindex")).toBe("-1");
@@ -103,7 +103,7 @@ describe("initWorkSlider", () => {
 	it("moves the bar with the row", () => {
 		document.body.innerHTML = section(3);
 
-		initWorkSlider();
+		initCaseStudySlider();
 		embla.api.scrollProgress.mockReturnValue(0.5);
 		embla.handlers.scroll();
 
@@ -113,7 +113,7 @@ describe("initWorkSlider", () => {
 	it("brings a card into view when the keyboard reaches it", () => {
 		document.body.innerHTML = section(3);
 
-		initWorkSlider();
+		initCaseStudySlider();
 		document.querySelectorAll('[role="listitem"] a')[2].focus();
 
 		expect(embla.api.scrollTo).toHaveBeenCalledWith(2);
@@ -123,7 +123,7 @@ describe("initWorkSlider", () => {
 		document.body.innerHTML = section(3);
 		const controller = new AbortController();
 
-		initWorkSlider(document, { signal: controller.signal });
+		initCaseStudySlider(document, { signal: controller.signal });
 		controller.abort();
 
 		expect(embla.api.destroy).toHaveBeenCalledOnce();

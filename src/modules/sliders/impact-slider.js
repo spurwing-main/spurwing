@@ -1,6 +1,6 @@
 import EmblaCarousel from "embla-carousel";
 
-import { claimOnce, freezeAndDestroy, press } from "../dom.js";
+import { claimOnce, freezeAndDestroy, press } from "../../dom.js";
 import { grabCursor } from "./slider-controls.js";
 
 // The case study's "Impact stats" field is one bulleted list, one stat per

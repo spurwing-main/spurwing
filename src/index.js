@@ -1,7 +1,7 @@
 import { bootModules, restartModules } from "./boot.js";
-import { initCursor } from "./modules/cursor.js";
+import { initCursor } from "./modules/motion/cursor.js";
 import { modules } from "./modules/index.js";
-import { initPageTransition } from "./modules/page-transition.js";
+import { initPageTransition } from "./modules/motion/page-transition.js";
 import { initVisitSource } from "./visit-source.js";
 
 const namespace = document.documentElement.dataset.projectNamespace || "spurwing";
@@ -20,28 +20,28 @@ try {
 }
 
 async function start() {
-  // Outside bootModules' per-module try/catch, so it gets one of its own. The
-  // router throwing used to mean no module booted at all and data-modules-ready
-  // was never set — the page's whole reveal system resting on one call.
-  try {
-    initPageTransition();
-  } catch (error) {
-    console.error("[site] the router did not start.", error);
-  }
+	// Outside bootModules' per-module try/catch, so it gets one of its own. The
+	// router throwing used to mean no module booted at all and data-modules-ready
+	// was never set — the page's whole reveal system resting on one call.
+	try {
+		initPageTransition();
+	} catch (error) {
+		console.error("[site] the router did not start.", error);
+	}
 
-  // The cursor lives in the header, which no transition replaces, so it also
-  // starts once and follows the pointer from page to page.
-  try {
-    initCursor();
-  } catch (error) {
-    console.error("[site] the cursor did not start.", error);
-  }
+	// The cursor lives in the header, which no transition replaces, so it also
+	// starts once and follows the pointer from page to page.
+	try {
+		initCursor();
+	} catch (error) {
+		console.error("[site] the cursor did not start.", error);
+	}
 
-  await bootModules(modules);
+	await bootModules(modules);
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", start, { once: true });
+	document.addEventListener("DOMContentLoaded", start, { once: true });
 } else {
-  start();
+	start();
 }

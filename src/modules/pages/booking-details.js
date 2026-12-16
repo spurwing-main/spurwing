@@ -1,6 +1,6 @@
 import { animate, stagger } from "motion";
 
-import { trackBooking } from "../visit-source.js";
+import { trackBooking } from "../../visit-source.js";
 
 export function initBookingDetails(root = document) {
 	const section = root.querySelector(".section_booking-details");

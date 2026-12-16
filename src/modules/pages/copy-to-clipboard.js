@@ -1,4 +1,4 @@
-import { claimOnce, press } from "../dom.js";
+import { claimOnce, press } from "../../dom.js";
 
 const copyConfig = {
 	componentSelector: ".copy_component",

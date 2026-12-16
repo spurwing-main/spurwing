@@ -1,6 +1,6 @@
 import { animate, cancelFrame, frame, hover, motionValue, springValue } from "motion";
 
-import { claimOnce } from "../dom.js";
+import { claimOnce } from "../../dom.js";
 
 /**
  * Hover motion on the two Next steps cards. Every movement is a spring.

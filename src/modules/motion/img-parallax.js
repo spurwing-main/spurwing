@@ -1,6 +1,6 @@
 import { animate, scroll } from "motion";
 
-import { claimOnce } from "../dom.js";
+import { claimOnce } from "../../dom.js";
 
 /**
  * Image parallax: an image drifts down through its section as the section

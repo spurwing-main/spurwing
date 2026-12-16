@@ -1,6 +1,6 @@
 import EmblaCarousel from "embla-carousel";
 
-import { claimOnce, freezeAndDestroy, press } from "../dom.js";
+import { claimOnce, freezeAndDestroy, press } from "../../dom.js";
 import { grabCursor } from "./slider-controls.js";
 
 /**
@@ -30,7 +30,7 @@ const config = {
 	grabbingClass: "is-grabbing",
 };
 
-export function initWorkSlider(root = document, { signal } = {}) {
+export function initCaseStudySlider(root = document, { signal } = {}) {
 	for (const section of root.querySelectorAll("[data-work-slider]")) {
 		if (!claimOnce(section, "data-work-slider-claimed")) continue;
 

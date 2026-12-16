@@ -22,7 +22,7 @@ import { animate } from "motion";
 // collapsing, and nothing to clean up when a close is interrupted.
 //
 // The featured work rail is the site's own slider: the panel holds a
-// .section_work-slide, so work-slide.js finds and drives it like the one on the
+// .section_work-slide, so more-work-slider.js finds and drives it like the one on the
 // discovery pages, and this file does not touch it.
 //
 // Not a popover: the top layer escapes the nav's transform, and

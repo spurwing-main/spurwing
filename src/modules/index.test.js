@@ -1,4 +1,5 @@
 import { readdirSync } from "node:fs";
+import { basename } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -25,9 +26,9 @@ describe("module registry", () => {
 	const notModules = new Set(["index", "page-transition", "cursor", "slider-controls"]);
 
 	it("registers every module file", () => {
-		const files = readdirSync("src/modules")
+		const files = readdirSync("src/modules", { recursive: true })
 			.filter((file) => file.endsWith(".js") && !file.endsWith(".test.js"))
-			.map((file) => file.replace(/\.js$/, ""))
+			.map((file) => basename(file, ".js"))
 			.filter((name) => !notModules.has(name))
 			.sort();
 

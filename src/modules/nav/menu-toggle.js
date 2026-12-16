@@ -1,4 +1,4 @@
-import { keyActivates } from "../dom.js";
+import { keyActivates } from "../../dom.js";
 
 const menuToggleConfig = {
 	triggerSelector: ".nav_menu-wrap",

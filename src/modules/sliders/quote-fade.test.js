@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const createSwiper = vi.hoisted(() => vi.fn());
 
-vi.mock("../swiper.js", () => ({ default: createSwiper }));
+vi.mock("../../swiper.js", () => ({ default: createSwiper }));
 
 import { initQuoteFade } from "./quote-fade.js";
 

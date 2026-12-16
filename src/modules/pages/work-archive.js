@@ -1,4 +1,4 @@
-import { requireElement } from "../dom.js";
+import { requireElement } from "../../dom.js";
 
 // Finsweet owns the filtering. This adds the two things it does not do: a
 // second click on the active sector clears it, and the sector tag printed on

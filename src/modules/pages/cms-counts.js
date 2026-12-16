@@ -1,4 +1,4 @@
-import { loadDataPage } from "../data-page.js";
+import { loadDataPage } from "../../data-page.js";
 
 // Webflow has no count of a Collection's items, so a hidden page lists each
 // Collection and this counts the children of the matching list. Every

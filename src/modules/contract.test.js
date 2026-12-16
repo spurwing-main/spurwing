@@ -9,7 +9,7 @@ import { modules } from "./index.js";
 const here = dirname(fileURLToPath(import.meta.url));
 
 function moduleSources() {
-	return readdirSync(here)
+	return readdirSync(here, { recursive: true })
 		.filter((name) => name.endsWith(".js") && !name.endsWith(".test.js") && name !== "index.js")
 		.map((name) => ({ name, source: readFileSync(join(here, name), "utf8") }));
 }

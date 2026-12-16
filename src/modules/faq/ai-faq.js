@@ -1,7 +1,7 @@
 import { animate } from "motion";
 
-import { claimOnce, requireElement } from "../dom.js";
-import { clarityIds, noteQuestion } from "../visit-source.js";
+import { claimOnce, requireElement } from "../../dom.js";
+import { clarityIds, noteQuestion } from "../../visit-source.js";
 import { arrive, depart, open, SLIDE } from "./faq.js";
 
 /**

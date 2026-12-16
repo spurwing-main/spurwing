@@ -1,6 +1,6 @@
 import { animate, cancelFrame, frame, hover, inView, motionValue, wrap } from "motion";
 
-import { claimOnce } from "../dom.js";
+import { claimOnce } from "../../dom.js";
 
 /**
  * A strip that drifts sideways for ever and can be dragged.

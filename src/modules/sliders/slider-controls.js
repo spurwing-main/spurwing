@@ -1,4 +1,4 @@
-import { press } from "../dom.js";
+import { press } from "../../dom.js";
 
 // The parts every slider on the site shares, whichever library drives it.
 

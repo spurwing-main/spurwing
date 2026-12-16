@@ -1,6 +1,6 @@
 import { animate, inView } from "motion";
 
-import { claimOnce, press } from "../dom.js";
+import { claimOnce, press } from "../../dom.js";
 
 /**
  * Process tabs: one step showing at a time, a tab per step underneath named by

@@ -1,6 +1,6 @@
 import EmblaCarousel from "embla-carousel";
 
-import { claimOnce, freezeAndDestroy } from "../dom.js";
+import { claimOnce, freezeAndDestroy } from "../../dom.js";
 import { buildDots } from "./slider-controls.js";
 
 const capsConfig = {

@@ -1,4 +1,4 @@
-import { loadDataPage } from "../data-page.js";
+import { loadDataPage } from "../../data-page.js";
 
 // A tag slot is an element with [data-tags-for="key"] placed straight after a
 // tag, inside the row that holds the tags. /dev/data lists the tags for each key

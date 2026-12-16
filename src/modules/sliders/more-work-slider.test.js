@@ -2,9 +2,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const createSwiper = vi.hoisted(() => vi.fn());
 
-vi.mock("../swiper.js", () => ({ default: createSwiper }));
+vi.mock("../../swiper.js", () => ({ default: createSwiper }));
 
-import { initWorkSlide } from "./work-slide.js";
+import { initMoreWorkSlider } from "./more-work-slider.js";
 
 function section({ arrows = true } = {}) {
 	const controls = arrows
@@ -32,7 +32,7 @@ function section({ arrows = true } = {}) {
 	`;
 }
 
-describe("initWorkSlide", () => {
+describe("initMoreWorkSlider", () => {
 	let instance;
 
 	beforeEach(() => {
@@ -93,7 +93,7 @@ describe("initWorkSlide", () => {
 			return { x: 0, y: 0, top: 0, left: 0, right: width, bottom: 200, width, height: 200 };
 		});
 
-		initWorkSlide();
+		initMoreWorkSlider();
 
 		expect(host.style.getPropertyValue("--work-slide-item-width")).toBe("289px");
 	});
@@ -101,7 +101,7 @@ describe("initWorkSlide", () => {
 	it("hands the controls to Swiper's navigation module, so they gain a disabled state", () => {
 		document.body.innerHTML = section();
 
-		initWorkSlide();
+		initMoreWorkSlider();
 
 		const options = createSwiper.mock.calls[0][1];
 
@@ -113,7 +113,7 @@ describe("initWorkSlide", () => {
 	it("marks the arrow at each end as switched off, which Swiper's class alone does not say", () => {
 		document.body.innerHTML = section();
 
-		initWorkSlide();
+		initMoreWorkSlider();
 
 		const { on } = createSwiper.mock.calls[0][1];
 		const previous = document.querySelector('[data-slider-arrow="prev"]');
@@ -136,7 +136,7 @@ describe("initWorkSlide", () => {
 	it("steps from the keyboard, because the controls are not native buttons", () => {
 		document.body.innerHTML = section();
 
-		initWorkSlide();
+		initMoreWorkSlider();
 
 		const next = document.querySelector('[data-slider-arrow="next"]');
 		const clicked = vi.fn();
@@ -153,7 +153,7 @@ describe("initWorkSlide", () => {
 	it("opts each card out of the scroll reveal, which never observes a slide", () => {
 		document.body.innerHTML = section();
 
-		initWorkSlide();
+		initMoreWorkSlider();
 
 		expect(
 			Array.from(document.querySelectorAll(".work-item_component")).every((card) => {
@@ -165,7 +165,7 @@ describe("initWorkSlide", () => {
 	it("starts a section that has no controls, and asks Swiper for no navigation", () => {
 		document.body.innerHTML = section({ arrows: false });
 
-		expect(() => initWorkSlide()).not.toThrow();
+		expect(() => initMoreWorkSlider()).not.toThrow();
 		expect(createSwiper).toHaveBeenCalledTimes(1);
 		expect(createSwiper.mock.calls[0][1].navigation).toBe(false);
 	});
@@ -173,7 +173,7 @@ describe("initWorkSlide", () => {
 	it("moves on a sideways trackpad swipe and leaves a vertical one to scroll the page", () => {
 		document.body.innerHTML = section();
 
-		initWorkSlide();
+		initMoreWorkSlider();
 
 		expect(createSwiper.mock.calls[0][1].mousewheel).toEqual({ forceToAxis: true });
 	});
@@ -181,7 +181,7 @@ describe("initWorkSlide", () => {
 	it("lets a slow drag of a sixth of a card move on, rather than springing back", () => {
 		document.body.innerHTML = section();
 
-		initWorkSlide();
+		initMoreWorkSlider();
 
 		expect(createSwiper.mock.calls[0][1].longSwipesRatio).toBe(0.15);
 	});
@@ -189,7 +189,7 @@ describe("initWorkSlide", () => {
 	it("stops the browser dragging a card's link or image away from the slider", () => {
 		document.body.innerHTML = section();
 
-		initWorkSlide();
+		initMoreWorkSlider();
 
 		const drag = new Event("dragstart", { bubbles: true, cancelable: true });
 		document.querySelector(".work-slide_item").dispatchEvent(drag);
@@ -198,7 +198,7 @@ describe("initWorkSlide", () => {
 	});
 
 	it("does nothing when the page has no work slider", () => {
-		initWorkSlide();
+		initMoreWorkSlider();
 
 		expect(createSwiper).not.toHaveBeenCalled();
 	});

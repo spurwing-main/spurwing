@@ -1,6 +1,6 @@
 import { animate, inView } from "motion";
 
-import { claimOnce } from "../dom.js";
+import { claimOnce } from "../../dom.js";
 
 /**
  * A row of client logos where each column cycles through its own share of the

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { bootModules, resetModules, restartModules } from "../boot.js";
-import { forgetDataPage } from "../data-page.js";
+import { bootModules, resetModules, restartModules } from "../../boot.js";
+import { forgetDataPage } from "../../data-page.js";
 import { initCmsCounts } from "./cms-counts.js";
 
 describe("initCmsCounts", () => {

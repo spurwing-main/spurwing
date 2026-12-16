@@ -1,4 +1,4 @@
-import Swiper from "../swiper.js";
+import Swiper from "../../swiper.js";
 
 const quoteFadeConfig = {
 	rootSelector: ".dc-quote",

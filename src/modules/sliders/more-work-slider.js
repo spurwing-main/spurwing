@@ -1,8 +1,8 @@
-import { claimOnce, keyActivates, requireElement } from "../dom.js";
-import Swiper from "../swiper.js";
+import { claimOnce, keyActivates, requireElement } from "../../dom.js";
+import Swiper from "../../swiper.js";
 import { buildDots, grabCursor } from "./slider-controls.js";
 
-const workSlideConfig = {
+const moreWorkSliderConfig = {
 	sectionSelector: ".section_work-slide",
 	viewportSelector: ".work-slide_swiper",
 	wrapperSelector: ".work-slide_list",
@@ -26,8 +26,8 @@ const workSlideConfig = {
 	speed: 450,
 };
 
-export function initWorkSlide(root = document, { signal } = {}) {
-	const sections = [...root.querySelectorAll(workSlideConfig.sectionSelector)];
+export function initMoreWorkSlider(root = document, { signal } = {}) {
+	const sections = [...root.querySelectorAll(moreWorkSliderConfig.sectionSelector)];
 
 	if (!sections.length) return;
 
@@ -58,13 +58,13 @@ function toPixels(scope, value) {
 }
 
 function initSlider(section, signal) {
-	const viewport = requireElement(section, workSlideConfig.viewportSelector, "slider viewport");
-	const wrapper = requireElement(section, workSlideConfig.wrapperSelector, "slider list");
+	const viewport = requireElement(section, moreWorkSliderConfig.viewportSelector, "slider viewport");
+	const wrapper = requireElement(section, moreWorkSliderConfig.wrapperSelector, "slider list");
 	// Optional, like the arrows below it: the nav panel's rail is paged by its
 	// arrows alone and has no room for dots.
-	const dotsNode = section.querySelector(workSlideConfig.dotsSelector);
-	const container = requireElement(section, workSlideConfig.containerSelector, "slider container");
-	const slides = [...wrapper.querySelectorAll(workSlideConfig.slideSelector)];
+	const dotsNode = section.querySelector(moreWorkSliderConfig.dotsSelector);
+	const container = requireElement(section, moreWorkSliderConfig.containerSelector, "slider container");
+	const slides = [...wrapper.querySelectorAll(moreWorkSliderConfig.slideSelector)];
 
 	// Skip rather than throw, as caps.js does: these are instances in a loop, and
 	// a throw here stops every later slider on the page — including the page's
@@ -80,8 +80,8 @@ function initSlider(section, signal) {
 		// The reveal already ships an opt-out attribute; using it keeps the escape
 		// hatch in one place instead of a CSS override.
 		slide
-			.querySelector(workSlideConfig.cardSelector)
-			?.setAttribute(workSlideConfig.revealOptOutAttr, "");
+			.querySelector(moreWorkSliderConfig.cardSelector)
+			?.setAttribute(moreWorkSliderConfig.revealOptOutAttr, "");
 	});
 
 	// Every slide is as wide as the widest card, so the rhythm holds whatever the
@@ -96,11 +96,11 @@ function initSlider(section, signal) {
 			slides.forEach((slide) => slide.classList.remove("swiper-slide"));
 		}
 
-		section.style.setProperty(workSlideConfig.widthVar, "auto");
+		section.style.setProperty(moreWorkSliderConfig.widthVar, "auto");
 
 		const widest = Math.max(
 			...slides.map((slide) => {
-				const card = slide.querySelector(workSlideConfig.cardSelector) || slide;
+				const card = slide.querySelector(moreWorkSliderConfig.cardSelector) || slide;
 
 				return card.getBoundingClientRect().width;
 			}),
@@ -121,11 +121,11 @@ function initSlider(section, signal) {
 			column.width -
 			parseFloat(columnStyles.paddingLeft || 0) -
 			parseFloat(columnStyles.paddingRight || 0) -
-			toPixels(section, sectionStyles.getPropertyValue(workSlideConfig.gapVar)) -
-			toPixels(section, sectionStyles.getPropertyValue(workSlideConfig.peekVar));
+			toPixels(section, sectionStyles.getPropertyValue(moreWorkSliderConfig.gapVar)) -
+			toPixels(section, sectionStyles.getPropertyValue(moreWorkSliderConfig.peekVar));
 		const width = room > 0 ? Math.min(widest, room) : widest;
 
-		section.style.setProperty(workSlideConfig.widthVar, `${width}px`);
+		section.style.setProperty(moreWorkSliderConfig.widthVar, `${width}px`);
 
 		if (hadSwiperClasses) {
 			wrapper.classList.add("swiper-wrapper");
@@ -146,7 +146,7 @@ function initSlider(section, signal) {
 		return {
 			before: Math.max(0, left - viewportBox.left),
 			after: Math.max(0, viewportBox.right - right),
-			gap: toPixels(section, window.getComputedStyle(section).getPropertyValue(workSlideConfig.gapVar)),
+			gap: toPixels(section, window.getComputedStyle(section).getPropertyValue(moreWorkSliderConfig.gapVar)),
 		};
 	}
 
@@ -165,8 +165,8 @@ function initSlider(section, signal) {
 	// Handing them to Swiper's own navigation module — rather than stepping the
 	// slider by hand — is what gives them .swiper-button-disabled at each end,
 	// the class the site's shared slider-arrows CSS already styles.
-	const previous = section.querySelector(workSlideConfig.previousSelector);
-	const next = section.querySelector(workSlideConfig.nextSelector);
+	const previous = section.querySelector(moreWorkSliderConfig.previousSelector);
+	const next = section.querySelector(moreWorkSliderConfig.nextSelector);
 
 	// Swiper marks an arrow at its end with a class alone. aria-disabled says so
 	// to a screen reader too, and to the cursor, which then shows nothing on it.
@@ -187,22 +187,22 @@ function initSlider(section, signal) {
 	const swiper = new Swiper(viewport, {
 		navigation:
 			previous || next
-				? { prevEl: previous, nextEl: next, disabledClass: workSlideConfig.disabledArrowClass }
+				? { prevEl: previous, nextEl: next, disabledClass: moreWorkSliderConfig.disabledArrowClass }
 				: false,
 		slidesPerView: "auto",
 		slidesPerGroup: 1,
 		spaceBetween: first.gap,
 		slidesOffsetBefore: first.before,
 		slidesOffsetAfter: first.after,
-		speed: workSlideConfig.speed,
+		speed: moreWorkSliderConfig.speed,
 		resistance: false,
 		grabCursor: false,
 		watchOverflow: true,
-		threshold: workSlideConfig.dragThreshold,
+		threshold: moreWorkSliderConfig.dragThreshold,
 		// Swiper sends a slow drag back where it started unless it covered half
 		// a card, which on the wide cards of a case study page is most of a
 		// hand's travel. A sixth of a card is a drag that plainly meant it.
-		longSwipesRatio: workSlideConfig.dragRatio,
+		longSwipesRatio: moreWorkSliderConfig.dragRatio,
 		// A trackpad's two-finger swipe is a wheel event, not a drag, and Swiper
 		// ignores those unless asked. Sideways only: a wheel that is mostly
 		// vertical is left alone, so the page scrolls as it always did.
@@ -216,8 +216,8 @@ function initSlider(section, signal) {
 				dots = buildDots(dotsNode, {
 					count: slides.length,
 					label: "Go to selected work slide",
-					dotClass: workSlideConfig.dotClass,
-					selectedClass: workSlideConfig.selectedDotClass,
+					dotClass: moreWorkSliderConfig.dotClass,
+					selectedClass: moreWorkSliderConfig.selectedDotClass,
 					onSelect: (index) => instance.slideTo(index),
 				});
 
@@ -254,12 +254,12 @@ function initSlider(section, signal) {
 		});
 	}
 
-	grabCursor(viewport, workSlideConfig.grabbingClass, signal);
+	grabCursor(viewport, moreWorkSliderConfig.grabbingClass, signal);
 	keepLinksFromFiringOnDrag(viewport, signal);
 
 	// The controls are divs, so Enter and Space do not activate them by
 	// themselves. Swiper owns the click; this only forwards the keys to it.
-	section.querySelectorAll(workSlideConfig.arrowSelector).forEach((arrow) => {
+	section.querySelectorAll(moreWorkSliderConfig.arrowSelector).forEach((arrow) => {
 		keyActivates(arrow, signal);
 	});
 
@@ -307,8 +307,8 @@ function keepLinksFromFiringOnDrag(viewport, signal) {
 			if (!start) return;
 
 			const moved =
-				Math.abs(event.clientX - start.x) > workSlideConfig.dragThreshold ||
-				Math.abs(event.clientY - start.y) > workSlideConfig.dragThreshold;
+				Math.abs(event.clientX - start.x) > moreWorkSliderConfig.dragThreshold ||
+				Math.abs(event.clientY - start.y) > moreWorkSliderConfig.dragThreshold;
 
 			if (moved) dragged = true;
 		},

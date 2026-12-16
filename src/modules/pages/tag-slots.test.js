@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { forgetDataPage } from "../data-page.js";
+import { forgetDataPage } from "../../data-page.js";
 import { initCmsCounts } from "./cms-counts.js";
 import { initTagSlots } from "./tag-slots.js";
 

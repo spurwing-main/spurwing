@@ -1,6 +1,6 @@
 import EmblaCarousel from "embla-carousel";
 
-import { freezeAndDestroy, requireElement } from "../dom.js";
+import { freezeAndDestroy, requireElement } from "../../dom.js";
 import { buildDots } from "./slider-controls.js";
 
 const rightwayConfig = {
