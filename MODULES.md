@@ -65,6 +65,9 @@ The ask box is split into parts in [`faq/ask/`](src/modules/faq/ask):
 | File | What the visitor gets | Where |
 | --- | --- | --- |
 | [`pages/process-tabs.js`](src/modules/pages/process-tabs.js) | Process steps with tabs and a progress line | Webflow agency, Design, Development |
+| [`pages/pick-tabs.js`](src/modules/pages/pick-tabs.js) | Tabs the visitor picks, one panel at a time | Design, Support (not on the site yet) |
+| [`pages/compare.js`](src/modules/pages/compare.js) | Drag to compare before and after | Design (not on the site yet) |
+| [`pages/platform-reel.js`](src/modules/pages/platform-reel.js) | The CMS you are moving from, one at a time | Migration (not on the site yet) |
 | [`pages/team-switch.js`](src/modules/pages/team-switch.js) | Switches between team groups | About, team pages |
 | [`pages/stick.js`](src/modules/pages/stick.js) | Highlights the item nearest the middle | About |
 | [`pages/insight-toc.js`](src/modules/pages/insight-toc.js) | Contents list beside an article | Insights articles, LLM info |

@@ -19,8 +19,11 @@ import { initNavPanel } from "./nav/nav-panel.js";
 
 import { initBookingDetails } from "./pages/booking-details.js";
 import { initCmsCounts } from "./pages/cms-counts.js";
+import { initCompare } from "./pages/compare.js";
 import { initCopyToClipboard } from "./pages/copy-to-clipboard.js";
 import { initInsightToc } from "./pages/insight-toc.js";
+import { initPickTabs } from "./pages/pick-tabs.js";
+import { initPlatformReel } from "./pages/platform-reel.js";
 import { initProcessTabs } from "./pages/process-tabs.js";
 import { initStick } from "./pages/stick.js";
 import { initTagSlots } from "./pages/tag-slots.js";
@@ -67,6 +70,9 @@ export const modules = [
 	{ name: "ticker", init: initTicker },
 	{ name: "client-logos", init: initClientLogos },
 	{ name: "process-tabs", init: initProcessTabs },
+	{ name: "pick-tabs", init: initPickTabs },
+	{ name: "compare", init: initCompare },
+	{ name: "platform-reel", init: initPlatformReel },
 	{ name: "card-reveal", init: initCardReveal },
 	{ name: "img-parallax", init: initImgParallax },
 	{ name: "next-cards", init: initNextCards },
