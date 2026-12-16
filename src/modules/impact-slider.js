@@ -53,7 +53,7 @@ function readArrows(section, viewport) {
 	// Missing arrows cost the arrows. Dragging still works.
 	if (arrows.length < 2) return null;
 
-	return { previous: arrows[0], next: arrows[1] };
+	return { wrap: arrowsWrap, previous: arrows[0], next: arrows[1] };
 }
 
 function buildSlider(section, viewport, list, signal) {
@@ -65,7 +65,22 @@ function buildSlider(section, viewport, list, signal) {
 		align: "end",
 		containScroll: "trimSnaps",
 		skipSnaps: true,
+		watchDrag: () => !isFlat(),
 	});
+
+	// Every card fits: nothing to slide to.
+	function isFlat() {
+		return embla.scrollSnapList().length < 2;
+	}
+
+	const dragLabel = viewport.dataset.cursorText;
+	const syncFlat = () => {
+		viewport.toggleAttribute("data-flat", isFlat());
+		if (isFlat()) delete viewport.dataset.cursorText;
+		else if (dragLabel) viewport.dataset.cursorText = dragLabel;
+	};
+	embla.on("reInit", syncFlat);
+	syncFlat();
 
 	grabCursor(viewport, impactConfig.grabbingClass, signal);
 	signal?.addEventListener("abort", () => freezeAndDestroy(embla, list));
@@ -73,6 +88,7 @@ function buildSlider(section, viewport, list, signal) {
 	if (!arrows) return;
 
 	const syncArrows = () => {
+		arrows.wrap.hidden = isFlat();
 		setDisabled(arrows.previous, !embla.canScrollPrev());
 		setDisabled(arrows.next, !embla.canScrollNext());
 	};

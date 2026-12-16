@@ -5,6 +5,7 @@ const createEmbla = vi.hoisted(() =>
 		const api = {
 			canScrollPrev: () => false,
 			canScrollNext: () => false,
+			scrollSnapList: () => [0, 1],
 			on: () => api,
 		};
 		return api;
