@@ -275,7 +275,7 @@ function initSlider(section, signal) {
 	signal?.addEventListener("abort", () => {
 		cancelAnimationFrame(updateFrame);
 		resizeObserver.disconnect();
-		// Not cleanStyles: see approach-slider. The outgoing page is still on
+		// Not cleanStyles: the outgoing page is still on
 		// screen when this runs, so stripping the transforms snaps the rail back
 		// to its first slide in front of the reader.
 		swiper.destroy(true, false);

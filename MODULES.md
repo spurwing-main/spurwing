@@ -4,7 +4,7 @@ The bundle starts these through `src/modules/index.js` once the DOM is ready, an
 
 Every module is called as `init(root, { signal })`. The signal is fresh on each run and the previous run's is aborted first. Anything that outlives the markup it was created for takes the signal: listeners on `window`, `document` or a `MediaQueryList`, observers, timers, and third-party instances with their own teardown. A listener bound to a node inside the swapped page does not need it, because the node goes and takes the listener with it — but nothing bound outside that page may omit it, which is how a slider once kept autoplaying against a list that had already been thrown away. Nothing else goes in that second argument, and nothing goes beside it — a loader passed positionally is how three modules once received the options object where a function belonged, and `contract.test.js` reads the signatures to stop it recurring.
 
-`boot.js` owns running each module once per page, so a module does not guard itself for that reason. Several guard for a different one: during a transition the outgoing and incoming pages are both in the DOM, so a module that queries the document finds the old page's elements too and would set them up a second time. `quote-fade.js` consumes the markup it builds from and would read its own output; `approach-slider.js`, `caps.js`, `copy-to-clipboard.js`, `impact-slider.js` and `work-slide.js` use `claimOnce` from `src/dom.js` to leave a claim on each element they take. A lookup that must not cross pages scopes itself to `[data-pt-container]` — `faq.js` and `insight-toc.js` both do.
+`boot.js` owns running each module once per page, so a module does not guard itself for that reason. Several guard for a different one: during a transition the outgoing and incoming pages are both in the DOM, so a module that queries the document finds the old page's elements too and would set them up a second time. `quote-fade.js` consumes the markup it builds from and would read its own output; `caps.js`, `copy-to-clipboard.js`, `impact-slider.js` and `work-slide.js` use `claimOnce` from `src/dom.js` to leave a claim on each element they take. A lookup that must not cross pages scopes itself to `[data-pt-container]` — `faq.js` and `insight-toc.js` both do.
 
 Anything that hides content must be able to reveal it again after its run has been aborted. A page transition aborts the previous signal, so a reveal that depends on a listener carrying that signal can be taken away mid-flight, and the next run will skip an element already marked as handled. That has shipped before, in `image-fade.js`. `src/dom.js` also holds `press` and `keyActivates` for elements styled to look like buttons, and `freezeAndDestroy` for tearing a carousel down without moving it while the old page is still on screen.
 
@@ -33,10 +33,6 @@ Plays a background video: a `<video data-bg-video>` custom element placed after 
 ### `booking-details.js`
 
 Builds the booking confirmation from the Cal.com query parameters — attendee, formatted times, reschedule link — hiding any row it has no value for, then reveals the rows in sequence. It counts the booking once through `visit-source.js`, then takes the visitor's name and email out of the page's address, so a refresh shows the page without the details.
-
-### `approach-slider.js`
-
-Drives the Approach quote slider: the linked main, meta and optional logo stacks, the creative effects between slides, and the text colour crossing over mid-drag rather than snapping when a slide lands.
 
 ### `caps.js`
 
@@ -173,18 +169,3 @@ Keeps one record per visit in sessionStorage: where the visitor came from (landi
 ### `dom.js`
 
 `requireElement(scope, selector, label)` — a query that throws with the selector it wanted, so a module built from Designer markup fails at init rather than further along on a null.
-
-## Archived
-
-### `work-rail.js` — not live, archived 2026-09-15
-
-Moved to `archive/`. It drove a horizontal rail in `.section_work-hero` on the Work
-page. That section still exists in the Designer but is set to **not visible**, so it
-has never appeared in published HTML on any of the 32 pages — and the `.work-rail`
-markup the module requires is not inside it, so even un-hiding the section would make
-`initWorkRail` throw on its first required lookup.
-
-Checked in the Designer on 2026-09-15: `section_work-hero` present on the Work page,
-`visible: false`; `work-rail`, `work-rail_viewport`, `work-rail_track` and
-`work-rail_slide` all absent from every page. Restoring it means rebuilding that
-markup first; the file is in `archive/` and in Git history.

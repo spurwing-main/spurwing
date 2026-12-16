@@ -1,7 +1,6 @@
 import { initAiFaq } from "./ai-faq.js";
 import { initAnim } from "./anim.js";
 import { initApproachHero } from "./approach-hero.js";
-import { initApproachSlider } from "./approach-slider.js";
 import { initBgVideo } from "./bg-video.js";
 import { initBookingDetails } from "./booking-details.js";
 import { initCaps } from "./caps.js";
@@ -69,5 +68,4 @@ export const modules = [
 	{ name: "next-cards", init: initNextCards },
 	{ name: "anim", init: initAnim },
 	{ name: "approach-hero", init: initApproachHero },
-	{ name: "approach-slider", init: initApproachSlider },
 ];
