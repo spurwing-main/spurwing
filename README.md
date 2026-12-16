@@ -31,7 +31,7 @@ Open a staging page with `?env=local` to see your local code on it, for example 
 1. `npm test`
 2. `npm run build`
 3. Commit `src` and `dist/bundle.js` together, and push.
-4. `npm run tag`, and put the tag it prints in Webflow: Site settings, Custom code, Head.
+4. `npm run tag`, and put the tag it prints in Webflow: Site settings, Custom code, Head. It refuses a commit that is not pushed or whose bundle was not rebuilt.
 5. Publish to staging, check it, then publish live.
 
 Pushing changes nothing on the site: it stays on the commit in its script tag. To go back, put an earlier commit's tag in Webflow (`npm run tag -- COMMIT`) and publish.

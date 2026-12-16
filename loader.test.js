@@ -120,7 +120,7 @@ describe("loader", () => {
     await runLoader();
 
     const localBundle = document.head.querySelector('script[type="module"]');
-    expect(localBundle.src).toBe("http://localhost:5500/bundle.js");
+    expect(localBundle.src).toBe("http://127.0.0.1:5500/bundle.js");
     localBundle.onerror();
 
     const bundles = document.head.querySelectorAll('script[type="module"]');
@@ -197,7 +197,7 @@ describe("code source boundaries", () => {
       value: { src: loaderSource, dataset: data },
     });
     if (stored) dom.window.sessionStorage.setItem("spurwing_environment", stored);
-    let source = defaultsBase ? code.replace('localBase: "http://localhost:5500"', `localBase: ${JSON.stringify(defaultsBase)}`) : code;
+    let source = defaultsBase ? code.replace('localBase: "http://127.0.0.1:5500"', `localBase: ${JSON.stringify(defaultsBase)}`) : code;
     if (defaultsEnvironment) source = source.replace('environment: "live"', `environment: ${JSON.stringify(defaultsEnvironment)}`);
     dom.window.eval(source);
     for (let step = 0; step < 8; step += 1) await Promise.resolve();
@@ -249,13 +249,13 @@ describe("code source boundaries", () => {
   it("preserves an explicit trusted Local default", async () => {
     const result = await boot({ query: "", defaultsEnvironment: "local" });
     expect(result.fetchMock).toHaveBeenCalledOnce();
-    expect(result.urls).toEqual(["http://localhost:5500/bundle.js"]);
+    expect(result.urls).toEqual(["http://127.0.0.1:5500/bundle.js"]);
   });
 
   it("still probes after a tab's explicit panel Local selection", async () => {
     const result = await boot({ query: "", stored: "local" });
     expect(result.fetchMock).toHaveBeenCalledOnce();
-    expect(result.urls).toEqual(["http://localhost:5500/bundle.js"]);
+    expect(result.urls).toEqual(["http://127.0.0.1:5500/bundle.js"]);
   });
 
   it("does not accept a lookalike of a configured tunnel", async () => {
@@ -269,8 +269,8 @@ describe("code source boundaries", () => {
     "http://user:pass@localhost:5500", "http://localhost:5500?", "http://localhost:5500#", "//localhost:5500", "/local", "not a URL",
   ])("does not fetch or execute the untrusted base %s", async (base) => {
     const result = await boot({ query: `?env=local&local=${encodeURIComponent(base)}` });
-    expect(result.fetchMock).toHaveBeenCalledWith("http://localhost:5500/bundle.js", expect.any(Object));
-    expect(result.urls).toEqual(["http://localhost:5500/bundle.js"]);
+    expect(result.fetchMock).toHaveBeenCalledWith("http://127.0.0.1:5500/bundle.js", expect.any(Object));
+    expect(result.urls).toEqual(["http://127.0.0.1:5500/bundle.js"]);
   });
 
   it.each(["http://localhost:5501", "http://127.0.0.1:5501", "http://[::1]:5501"])(
@@ -282,7 +282,7 @@ describe("code source boundaries", () => {
 
   it.each(["localhost", "127.0.0.1", "[::1]"])("allows development on %s", async (host) => {
     const result = await boot({ host });
-    expect(result.urls).toEqual(["http://localhost:5500/bundle.js"]);
+    expect(result.urls).toEqual(["http://127.0.0.1:5500/bundle.js"]);
   });
 
   it.each(["script", "defaults"])("allows an explicitly configured tunnel from %s", async (owner) => {

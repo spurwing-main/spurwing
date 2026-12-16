@@ -6,7 +6,7 @@
     namespace: "spurwing",
     label: "Spurwing JS",
     environment: "live",
-    localBase: "http://localhost:5500",
+    localBase: "http://127.0.0.1:5500",
     probeTimeout: 900,
     readyTimeout: 4000,
   });
@@ -255,7 +255,7 @@
     panel.querySelector("[data-loader-reset]").addEventListener("click", () => {
       store.clear();
       const url = new URL(location.href);
-      ["env", "commit", "local", "dev", "mode"].forEach((name) => url.searchParams.delete(name));
+      ["env", "local", "dev", "mode"].forEach((name) => url.searchParams.delete(name));
       location.href = url.toString();
     });
     panel.querySelector("[data-loader-close]").addEventListener("click", () => panel.remove());

@@ -1,5 +1,4 @@
 import { context } from "esbuild";
-import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 
 const port = Number.parseInt(process.env.PORT || "5500", 10);
@@ -27,32 +26,21 @@ createServer(async (request, response) => {
     return;
   }
 
-  if (["/", "/bundle.js", "/dist/bundle.js"].includes(path)) {
+  if (path === "/bundle.js") {
     try {
+      const bundle = await getBundle();
       response.writeHead(200, { "Content-Type": "application/javascript" });
-      response.end(await getBundle());
+      response.end(bundle);
     } catch (error) {
       console.error("[dev] The build failed.", error);
-      response.writeHead(500, { "Content-Type": "application/javascript" });
-      response.end(`console.error(${JSON.stringify("[site] The local build failed.")});`);
-    }
-    return;
-  }
-
-  if (path === "/loader.js") {
-    try {
-      response.writeHead(200, { "Content-Type": "application/javascript" });
-      response.end(await readFile(new URL("./loader.js", import.meta.url), "utf8"));
-    } catch (error) {
-      console.error("[dev] The loader read failed.", error);
-      response.writeHead(500);
-      response.end();
+      response.writeHead(500, { "Content-Type": "text/plain" });
+      response.end(`The local build failed. ${error.message}`);
     }
     return;
   }
 
   response.writeHead(404);
   response.end("Not found");
-}).listen(port, () => {
-  console.log(`The local bundle is at http://localhost:${port}/bundle.js`);
+}).listen(port, "127.0.0.1", () => {
+  console.log(`The local bundle is at http://127.0.0.1:${port}/bundle.js`);
 });
