@@ -13,13 +13,13 @@
     "test:watch": "vitest"
   },
   "devDependencies": {
-    "esbuild": "^0.25.12",
-    "jsdom": "^29.1.1",
-    "vitest": "^4.1.10"
+    "esbuild": "0.25.12",
+    "jsdom": "29.1.1",
+    "vitest": "4.1.10"
   },
   "dependencies": {
-    "embla-carousel": "^8.6.0",
-    "motion": "^12.34.0",
+    "embla-carousel": "8.6.0",
+    "motion": "12.34.0",
     "swiper": "11.2.10"
   }
 }
