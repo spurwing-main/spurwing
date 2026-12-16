@@ -1,5 +1,5 @@
 import { readdirSync } from "node:fs";
-import { basename } from "node:path";
+import { basename, sep } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -28,6 +28,8 @@ describe("module registry", () => {
 	it("registers every module file", () => {
 		const files = readdirSync("src/modules", { recursive: true })
 			.filter((file) => file.endsWith(".js") && !file.endsWith(".test.js"))
+			// A deeper folder, like faq/ask, holds the parts of one module.
+			.filter((file) => file.split(sep).length < 3)
 			.map((file) => basename(file, ".js"))
 			.filter((name) => !notModules.has(name))
 			.sort();

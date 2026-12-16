@@ -1,8 +1,14 @@
-import { animate } from "motion";
-
 import { claimOnce, requireElement } from "../../dom.js";
-import { clarityIds, noteQuestion } from "../../visit-source.js";
-import { arrive, depart, open, SLIDE } from "./faq.js";
+import { noteQuestion } from "../../visit-source.js";
+import { answerCard } from "./ask/answer-card.js";
+import { prepareToken } from "./ask/bot-check.js";
+import { config } from "./ask/config.js";
+import { aiMark, node, track } from "./ask/helpers.js";
+import { keepAnswer, loadAnswers } from "./ask/saved-answers.js";
+import { sameQuestion } from "./ask/same-question.js";
+import { sendQuestion } from "./ask/send-question.js";
+import { undoNote } from "./ask/undo-note.js";
+import { arrive, depart, open } from "./faq.js";
 
 /**
  * Ask a question: the AI box at the top of every FAQ list.
@@ -21,9 +27,9 @@ import { arrive, depart, open, SLIDE } from "./faq.js";
  *
  * The box stays where it is. Each question becomes a new card straight under
  * it, newest first, so earlier answers move down rather than away. The sparkle
- * twinkles beside shimmering stage words ("Checking…", then "Typing…") until the answer
- * streams in, then stays as the finished card's icon, over the pages the answer
- * came from. Asking closes whichever card was open. A finished card says the
+ * twinkles beside shimmering stage words ("Checking…", then "Typing…") until
+ * the answer streams in, then stays as the finished card's icon, over the pages
+ * the answer came from. Asking closes whichever card was open. A finished card says the
  * answer was written by AI, and can be removed, with a few seconds to undo.
  *
  * Several questions are answered at once. Past the Worker's 5 a minute, a
@@ -31,66 +37,27 @@ import { arrive, depart, open, SLIDE } from "./faq.js";
  * (a written FAQ, or an earlier AI answer) opens that answer where it is.
  *
  * Answers are kept in the visitor's own browser (the newest few, for a day),
- * so they are still there on the next page or a visit later that day. Removing one removes it only
- * there: the question stays in the Worker's log. Follow-ups only carry this
- * page view's questions, as before.
+ * so they are still there on the next page or a visit later that day. Removing
+ * one removes it only there: the question stays in the Worker's log. Follow-ups
+ * only carry this page view's questions.
  *
  * The sparkle holds the ask card's icon slot, where an FAQ card shows its plus;
  * the send arrow takes the slot while the reader is in the box or it holds a
  * question. The Designer's CSS owns that swap, so it holds before this runs.
  *
- * Questions go to the Worker at `config.endpoint` (its code is not in this
- * repo), which answers only from spurwing.co.uk and sends server-sent events:
- *   sources  [{ title, url }]   the pages it found, before any of the answer
- *   token    "text"             the next piece of the answer
- *   cited    [{ title, url }]   the pages the finished answer drew on
- *   handoff  { message }        it couldn't answer from the site
- *   error    { message }        it couldn't answer at all
+ * The parts are in ask/:
+ *   config.js         settings and wording
+ *   answer-card.js    one answer: writing it, finishing it, removing it
+ *   send-question.js  asking the service and reading its reply
+ *   bot-check.js      the Turnstile pass each question carries
+ *   saved-answers.js  the answers kept in the visitor's browser
+ *   same-question.js  whether two questions ask the same thing
+ *   undo-note.js      "Question removed · Undo"
+ *   helpers.js        small parts they share
+ *
  * A hand-off offers the discovery call with the question carried into the
  * booking notes. "Report an issue" goes there the same way.
  */
-
-export const config = {
-	endpoint: "https://ask.spurwing.co.uk/ask",
-	// The "spurwing-ask" Turnstile widget (invisible, spurwing.co.uk and
-	// spurwing.webflow.io). Public by design; its secret lives only in the Worker.
-	turnstileSiteKey: "0x4AAAAAAF2LSWTlSOLzJuaH",
-	stages: ["Checking…", "Checking…", "Typing…"],
-	waiting: "Waiting to send…",
-	// Each stage stays at least this long, so a fast answer doesn't flicker.
-	minStageMs: 300,
-	// The bot check usually vouches in a second or two. One that hasn't in this
-	// long is given up and tried once more.
-	botCheckMs: 7000,
-	// Once sent, the answer gives up after this long with nothing new arriving,
-	// however long the answer itself runs.
-	silenceMs: 15000,
-	// The Worker answers 5 questions a minute per connection. Past that, a
-	// question waits its turn instead of failing. A question the Worker still
-	// turns away (too many, or the bot pass refused) is sent at most this often.
-	perMinute: 5,
-	minuteMs: 60000,
-	tries: 3,
-	// Earlier questions and answers sent along, so a follow-up has its context.
-	historyTurns: 2,
-	handoffPath: "/discovery-call",
-	failure: "I couldn't answer that just now.",
-	handoffLink: "Ask the team directly",
-	aiNote: "This answer was generated by AI.",
-	report: "Report an issue",
-	remove: "Remove",
-	cancel: "Cancel",
-	removed: "Question removed",
-	undo: "Undo",
-	undoMs: 7000,
-	// Answers kept in the visitor's browser, newest first, for a day.
-	storageKey: "spurwing-ai-faq",
-	keep: 10,
-	keepMs: 24 * 60 * 60 * 1000,
-};
-
-// Spurwing's ease, from the design prototype.
-const EASE = [0.2, 0.7, 0.2, 1];
 
 export function initAiFaq(root = document, { signal } = {}) {
 	const components = root.querySelectorAll('[data-ai-faq="component"]');
@@ -98,7 +65,7 @@ export function initAiFaq(root = document, { signal } = {}) {
 	if (!components.length) return;
 
 	const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-	const note = undoNote();
+	const note = undoNote(reduceMotion, signal);
 
 	for (const component of components) {
 		if (claimOnce(component, "data-ai-faq-claimed")) setUp(component);
@@ -113,6 +80,7 @@ export function initAiFaq(root = document, { signal } = {}) {
 		// This page view's answered questions, oldest first; the latest go along as
 		// context for a follow-up. A removed answer leaves it.
 		const turns = [];
+		const box = { ask, input, sparkle, turns, note, reduceMotion };
 		// Each answer card's controls, by its element.
 		const cards = new WeakMap();
 		// Ties this box's follow-ups together in the log; one per page view.
@@ -128,7 +96,7 @@ export function initAiFaq(root = document, { signal } = {}) {
 		// This runs before faq.js, which reveals them with the cards around them.
 		let below = ask;
 		loadAnswers().forEach((item) => {
-			const card = answerCard(item.question, item);
+			const card = answerCard(item.question, box, item);
 			cards.set(card.element, card);
 			below.after(card.element);
 			below = card.element;
@@ -187,7 +155,7 @@ export function initAiFaq(root = document, { signal } = {}) {
 			// one is answered. Focus stays in it; the status region reads the answer.
 			// The new card opens as the others close; one still being written stays
 			// open, as several are answered at once.
-			const card = answerCard(question);
+			const card = answerCard(question, box);
 			cards.set(card.element, card);
 			ask.after(card.element);
 			open(card.element);
@@ -196,7 +164,7 @@ export function initAiFaq(root = document, { signal } = {}) {
 			input.style.height = "";
 			announce(config.stages[2]);
 
-			const answer = await stream(question, card, id);
+			const answer = await sendQuestion({ question, id, conversation, history }, card, signal);
 
 			// Cancelled, or the page went: the card has nothing to keep.
 			if (answer === null) {
@@ -257,7 +225,7 @@ export function initAiFaq(root = document, { signal } = {}) {
 			return true;
 		}
 
-		function context() {
+		function history() {
 			return turns.slice(-config.historyTurns).flatMap((turn) => [
 				{ role: "user", content: turn.question },
 				{ role: "assistant", content: turn.answer },
@@ -279,753 +247,15 @@ export function initAiFaq(root = document, { signal } = {}) {
 			// Gone once read, so browsing the page doesn't meet it a second time.
 			if (answer) setTimeout(() => line.remove(), 30000);
 		}
-
-		/**
-		 * The answer as text, "" after a hand-off, or null when cancelled or the
-		 * page went. The question waits its turn in the minute, gets a bot pass,
-		 * and goes. Turned away for too many, it waits for the next minute; turned
-		 * away at the bot check, it gets a fresh pass.
-		 */
-		async function stream(question, card, id) {
-			const controller = new AbortController();
-			const abort = controller.signal;
-			const stop = () => controller.abort();
-			let cancelled = false;
-			let silence;
-			const listen = () => {
-				clearTimeout(silence);
-				silence = setTimeout(stop, config.silenceMs);
-			};
-			signal?.addEventListener("abort", stop);
-			card.onCancel(() => {
-				cancelled = true;
-				track("ai_faq_cancel");
-				stop();
-			});
-			let answer = "";
-			let ended = false;
-
-			try {
-				let response;
-				for (let tries = 1; ; tries++) {
-					clearTimeout(silence);
-					const token = await botCheck(abort);
-					await turn(card, abort);
-					listen();
-					response = await fetch(config.endpoint, {
-						method: "POST",
-						headers: { "content-type": "application/json" },
-						body: JSON.stringify({ question, history: context(), page: location.pathname, id, conversation, clarity: clarityIds(), token }),
-						signal: abort,
-					});
-					if (response.ok || tries === config.tries || ![403, 429].includes(response.status)) break;
-					if (response.status === 429) fillMinute();
-				}
-				if (!response.ok || !response.body) throw new Error(`ask failed: ${response.status}`);
-
-				for await (const { event, data } of readEvents(response.body)) {
-					listen();
-					if (event === "sources") {
-						card.cite(data);
-						await card.stage(1, data.length);
-						card.stage(2);
-					} else if (event === "cited") {
-						card.cite(data);
-					} else if (event === "token") {
-						await card.write(data);
-						answer += data;
-					} else if (event === "handoff") {
-						card.handoff(data.message, question);
-						track("ai_faq_no_answer");
-						return "";
-					} else if (event === "error") {
-						throw new Error(data.message);
-					} else if (event === "done") {
-						ended = true;
-					}
-				}
-				// Closed without its end: cut off, not finished.
-				if (!ended) throw new Error("answer ended early");
-
-				track("ai_faq_answered");
-				return answer;
-			} catch {
-				if (signal?.aborted || cancelled) return null;
-				card.handoff(config.failure, question);
-				track("ai_faq_no_answer");
-				return "";
-			} finally {
-				clearTimeout(silence);
-				signal?.removeEventListener("abort", stop);
-			}
-		}
-
-		// The sparkle with "AI" at its top right, as in Paul's demo.
-		function aiMark() {
-			const mark = node("span", "ai-faq_mark");
-			const label = node("span", "ai-faq_label");
-			mark.setAttribute("aria-hidden", "true");
-			label.textContent = "AI";
-			mark.append(label);
-			return mark;
-		}
-
-		/**
-		 * One answer card, in a written FAQ card's markup and classes, so faq.js
-		 * opens and closes it with the rest and the Designer's styles apply. It
-		 * isn't marked up as a published FAQ (no itemprop): the AI's answers are
-		 * never presented to Google as ours. Given a `saved` answer, it is built
-		 * finished and closed, with no motion.
-		 */
-		function answerCard(question, saved) {
-			const element = node("details", "faq-card");
-			const head = node("summary", "faq-card_trigger");
-			const heading = node("h3", "faq-card_title");
-			const title = node("span");
-			const status = node("span", "faq-card_icon");
-			const panel = node("div", "faq-card_panel");
-			const content = node("div", "faq-card_content");
-			const body = node("div", "rich-text w-richtext");
-			const meta = node("div", "ai-faq_meta");
-			const text = node("p");
-			let paragraph = text;
-			let twinkle = [];
-			let shimmer = null;
-			let pages = saved?.pages ?? [];
-			let shownAt = 0;
-			let writing = false;
-			let handedOff = false;
-			let held = false;
-			let carry = "";
-			// Inside a **bold** run of the answer.
-			let strong = false;
-			let cancel = () => {};
-			// The browser's copy of this answer, once there is one.
-			let kept = saved ?? null;
-
-			element.dataset.aiFaq = "answer";
-			element.dataset.accordion = "item";
-			element.setAttribute("name", "faq");
-			head.dataset.accordion = "trigger";
-			panel.dataset.accordion = "content";
-			title.textContent = question;
-			// The row opens and closes the answer once it's written, not before.
-			if (!saved) head.setAttribute("aria-disabled", "true");
-			heading.append(title);
-			head.append(heading, status);
-			body.append(text);
-			content.append(body, meta);
-			panel.append(content);
-			element.append(head, panel);
-
-			// The thinking star is the ask card's own sparkle, twinkling as in the
-			// design: each star shrinks, turns and dims in turn.
-			if (sparkle) {
-				const star = sparkle.cloneNode(true);
-				star.removeAttribute("class");
-				star.removeAttribute("data-ai-faq");
-				star.removeAttribute("style");
-				star.removeAttribute("width");
-				star.removeAttribute("height");
-				Object.assign(star.style, { display: "block", width: "100%", height: "100%" });
-				const mark = aiMark();
-				mark.prepend(star);
-				// The question's own size, centred over the icon slot.
-				Object.assign(mark.style, { width: "1em", height: "1em", margin: "calc((100% - 1em) / 2)" });
-				status.append(mark);
-				if (!reduceMotion && !saved) {
-					twinkle = [...star.querySelectorAll("path")].map((path, index) => {
-						path.style.transformBox = "fill-box";
-						path.style.transformOrigin = "center";
-						return animate(
-							path,
-							{ scale: [1, 0.55, 1], rotate: [0, 45, 0], opacity: [1, 0.35, 1] },
-							{ duration: 1.2, delay: index * 0.2, ease: "easeInOut", repeat: Infinity },
-						);
-					});
-				}
-			}
-
-			if (saved) {
-				writeAll(saved.answer);
-				settleCard();
-			} else {
-				element.setAttribute("aria-busy", "true");
-				const button = node("button", "ai-faq_cancel");
-				button.type = "button";
-				button.textContent = config.cancel;
-				// Focus goes back to the box, not to the top of the page.
-				button.addEventListener("click", () => {
-					input.focus({ preventScroll: true });
-					cancel();
-				});
-				meta.append(button);
-				show(0);
-			}
-
-			/**
-			 * While it is written, every change in the card's height eases like an
-			 * FAQ answer opening: a new line, the hand-off, the sources. The panel
-			 * goes from the height it shows now to the one its content needs. This
-			 * is the browser's own animation, which starts on the frame it's asked
-			 * for; a Motion height tween showed the card fully open for a frame,
-			 * then fell behind and snapped.
-			 */
-			function resize(change, from = panel.getBoundingClientRect().height) {
-				change();
-				if (reduceMotion || !element.open) return;
-				const to = content.offsetHeight;
-				if (Math.abs(to - from) < 1) return;
-				panel.animate([{ height: `${from}px` }, { height: `${to}px` }], SLIDE);
-			}
-
-			// Waits out the stage on screen first, so a fast answer doesn't flicker
-			// through words nobody could read.
-			async function stage(index, count = pages.length) {
-				await settle();
-				if (writing) return;
-				show(index, count);
-				if (!reduceMotion) animate(text, { opacity: [0.3, 1] }, { duration: 0.3 });
-			}
-
-			// Straight away, not after a wait, so the first stage is in place before
-			// the card measures itself to open.
-			function show(index, count = pages.length) {
-				text.textContent = config.stages[index].replace("{n}", count);
-				startShimmer();
-				shownAt = Date.now();
-			}
-
-			// Waiting its turn to be sent, then back to the first stage once it is.
-			function hold() {
-				if (held) return;
-				held = true;
-				track("ai_faq_wait");
-				text.textContent = config.waiting;
-				startShimmer();
-				shownAt = Date.now();
-			}
-
-			function release() {
-				if (!held) return;
-				held = false;
-				show(0);
-			}
-
-			function settle() {
-				return pause(shownAt + config.minStageMs - Date.now());
-			}
-
-			// A light sweeping across the stage words, as in the design.
-			function startShimmer() {
-				if (reduceMotion || shimmer) return;
-				Object.assign(text.style, {
-					backgroundImage:
-						"linear-gradient(90deg, var(--_color---grey-500) 0%, var(--_color---grey-500) 38%, var(--_color---grey-950) 50%, var(--_color---grey-500) 62%, var(--_color---grey-500) 100%)",
-					backgroundSize: "300% 100%",
-					backgroundClip: "text",
-					webkitBackgroundClip: "text",
-					color: "transparent",
-				});
-				shimmer = animate(text, { backgroundPosition: ["100% 0", "0% 0"] }, { duration: 1.2, ease: "linear", repeat: Infinity });
-			}
-
-			function stopShimmer() {
-				shimmer?.stop();
-				shimmer = null;
-				text.removeAttribute("style");
-			}
-
-			async function write(arrived) {
-				// Newlines, or a lone "*", at a piece's end wait for the next piece,
-				// so a paragraph break or a "**" split across two still works.
-				let piece = carry + arrived;
-				carry = piece.match(/\n+$|(?<!\*)\*$/)?.[0] ?? "";
-				piece = piece.slice(0, piece.length - carry.length);
-				if (!piece) return;
-				const first = !writing;
-				if (first) {
-					await settle();
-					writing = true;
-					stopShimmer();
-				}
-				// A blank line in the answer starts a new paragraph.
-				resize(() => {
-					if (first) text.textContent = "";
-					writeAll(piece, !reduceMotion);
-				});
-			}
-
-			// "**" marks bold in the answer, as the model writes it; a bold run
-			// never carries into the next paragraph.
-			function writeAll(piece, fade = false) {
-				piece.split(/\n{2,}/).forEach((part, index) => {
-					if (index) {
-						paragraph = node("p");
-						body.append(paragraph);
-						strong = false;
-					}
-					part.split("**").forEach((words, index) => {
-						if (index) strong = !strong;
-						if (!words) return;
-						const span = node(strong ? "strong" : "span");
-						span.textContent = words;
-						paragraph.append(span);
-						if (fade) animate(span, { opacity: [0, 1] }, { duration: 0.25 });
-					});
-				});
-			}
-
-			function cite(list) {
-				pages = list;
-			}
-
-			function handoff(message, asked) {
-				writing = true;
-				handedOff = true;
-				stopShimmer();
-				pages = [];
-				// Whatever was written before it failed goes.
-				body.replaceChildren(text);
-				paragraph = text;
-				const link = node("a", "text-style-link");
-				link.href = discoveryLink(asked);
-				link.textContent = config.handoffLink;
-				link.addEventListener("click", () => track("ai_faq_handoff"));
-				resize(() => {
-					text.textContent = `${message} `;
-					text.append(link, ".");
-				});
-				rise(text);
-			}
-
-			// The star stops twinkling and settles as the card's icon, and the
-			// pages it drew on and the AI line rise in underneath.
-			// Stops the looping motion: on finishing, cancelling, or the page going.
-			function halt() {
-				stopShimmer();
-				twinkle.forEach((controls) => controls.stop());
-			}
-
-			function finish() {
-				writing = true;
-				halt();
-				const paths = [...status.querySelectorAll("path")];
-				if (paths.length && !reduceMotion) animate(paths, { scale: 1, rotate: 0, opacity: 1 }, { duration: 0.35, ease: EASE });
-				element.removeAttribute("aria-busy");
-				// Back in its group, open, as the others close.
-				open(element);
-				resize(settleCard);
-				rise(meta);
-			}
-
-			// The finished card: its sources, then the AI line and Remove in place of Cancel.
-			function settleCard() {
-				head.removeAttribute("aria-disabled");
-				const hadFocus = meta.contains(document.activeElement);
-				if (pages.length) {
-					const from = node("p");
-					from.dataset.aiFaqSources = "";
-					from.append("From: ");
-					pages.forEach((page, index) => {
-						const link = node("a", "text-style-link");
-						link.href = page.url;
-						link.textContent = page.title;
-						from.append(...(index ? [", ", link] : [link]));
-					});
-					body.append(from);
-				}
-
-				meta.replaceChildren();
-				if (!handedOff) {
-					const line = node("p", "ai-faq_note");
-					const report = node("a", "ai-faq_report");
-					report.href = discoveryLink(question);
-					report.textContent = config.report;
-					report.addEventListener("click", () => track("ai_faq_report"));
-					line.append(`${config.aiNote} `, report, ".");
-					if (sparkle) {
-						const icon = sparkle.cloneNode(true);
-						icon.removeAttribute("data-ai-faq");
-						icon.removeAttribute("style");
-						icon.setAttribute("class", "ai-faq_note-icon");
-						line.prepend(icon);
-					}
-					meta.append(line);
-				}
-				const remove = node("button", "ai-faq_remove");
-				remove.type = "button";
-				remove.textContent = config.remove;
-				remove.setAttribute("aria-label", `${config.remove}: ${question}`);
-				remove.addEventListener("click", removeCard);
-				meta.append(remove);
-				// Cancel had focus as it went: Remove takes its place.
-				if (hadFocus) remove.focus({ preventScroll: true });
-			}
-
-			/**
-			 * Gone from the page and the browser's copy, with a few seconds to undo.
-			 * Focus goes back to the box, so it doesn't drop to the top of the page.
-			 */
-			function removeCard() {
-				// Already leaving: a second press does nothing.
-				if (element.inert) return;
-				element.inert = true;
-				const place = element.previousElementSibling;
-				const order = kept ? loadAnswers().findIndex((item) => item.id === kept.id) : -1;
-				if (kept) forgetAnswer(kept.id);
-				const turn = turns.findIndex((entry) => entry.id === kept?.id);
-				if (turn !== -1) turns.splice(turn, 1);
-				depart(element);
-				track("ai_faq_remove");
-				note.show(config.removed, input, () => {
-					element.inert = false;
-					element.getAnimations().forEach((running) => running.cancel());
-					element.removeAttribute("style");
-					(place?.isConnected ? place : ask).after(element);
-					arrive(element);
-					if (kept) keepAnswer(kept, Math.max(order, 0));
-				});
-			}
-
-			// What a screen reader hears once the card is done: the answer, or the
-			// hand-off, without the stage words or the sources line.
-			function spoken() {
-				return [...body.querySelectorAll("p")]
-					.filter((p) => !p.hasAttribute("data-ai-faq-sources"))
-					.map((p) => p.textContent.trim())
-					.filter(Boolean)
-					.join(" ");
-			}
-
-			return {
-				element,
-				question,
-				stage,
-				hold,
-				release,
-				write,
-				cite,
-				handoff,
-				finish,
-				halt,
-				spoken,
-				busy: () => element.hasAttribute("aria-busy"),
-				pages: () => pages,
-				kept: () => kept,
-				onCancel: (stop) => (cancel = stop),
-				keep: (item) => (kept = item),
-			};
-		}
-	}
-
-	/**
-	 * One note for the page, "Question removed · Undo", shown for a few seconds
-	 * after a removal, with focus on Undo so a keyboard reaches it. A second
-	 * removal replaces the first: only the latest can be undone. It waits while
-	 * the pointer is over it. It shows in the browser's top layer: on a phone the
-	 * cookie banner sits where the note does, in a layer no z-index gets above.
-	 * It's on the page from the start, so its first message is heard.
-	 */
-	function undoNote() {
-		const box = node("div", "ai-faq_toast");
-		const label = node("span");
-		const button = node("button", "ai-faq_undo");
-		let timer;
-		let undo = null;
-		let back = null;
-		box.setAttribute("role", "status");
-		box.popover = "manual";
-		box.hidden = true;
-		button.type = "button";
-		button.textContent = config.undo;
-		box.append(label, button);
-		document.body.append(box);
-		button.addEventListener("click", () => {
-			undo?.();
-			hide();
-		});
-		box.addEventListener("pointerenter", () => clearTimeout(timer));
-		box.addEventListener("pointerleave", () => {
-			if (!box.hidden) timer = setTimeout(hide, config.undoMs);
-		});
-		signal?.addEventListener("abort", () => {
-			clearTimeout(timer);
-			box.remove();
-		});
-
-		// Focus goes back to the box it came from, without scrolling to it.
-		function hide() {
-			clearTimeout(timer);
-			undo = null;
-			if (box.contains(document.activeElement)) back?.focus({ preventScroll: true });
-			if (box.matches?.(":popover-open")) box.hidePopover();
-			box.hidden = true;
-		}
-
-		return {
-			show(message, from, action) {
-				clearTimeout(timer);
-				undo = action;
-				back = from;
-				label.textContent = message;
-				box.hidden = false;
-				if (box.showPopover && !box.matches(":popover-open")) box.showPopover();
-				button.focus({ preventScroll: true });
-				rise(box);
-				timer = setTimeout(hide, config.undoMs);
-			},
-		};
-	}
-
-	// One polite status per box, there from the start: a region created along
-	// with its message is often not heard at all.
-	// Hidden by the site's u-visually-hidden utility (the base embed).
-	function liveRegion(component) {
-		const region = node("div", "u-visually-hidden");
-		region.setAttribute("role", "status");
-		component.append(region);
-		return region;
-	}
-
-	// The design's fade-up: in from 8px below, on Spurwing's ease.
-	function rise(element, delay = 0) {
-		if (reduceMotion) return;
-		animate(element, { opacity: [0, 1], y: [8, 0] }, { duration: 0.4, delay, ease: EASE });
 	}
 }
 
-// When this page's latest questions were sent, oldest first: a minute's worth
-// at most, across every box on the page.
-const sent = [];
-
-/**
- * Waits until this page has sent fewer than the Worker's minute allows, then
- * counts the question as sent. A question that has to wait says so on its card.
- */
-async function turn(card, abort) {
-	for (;;) {
-		abort.throwIfAborted();
-		const now = Date.now();
-		while (sent.length && now - sent[0] >= config.minuteMs) sent.shift();
-		if (sent.length < config.perMinute) {
-			sent.push(now);
-			card.release();
-			return;
-		}
-		card.hold();
-		await until(pause(sent[0] + config.minuteMs - now), abort);
-	}
-}
-
-// The Worker said too many from this connection, which others may share: the
-// minute counts as used from now.
-function fillMinute() {
-	sent.splice(0, sent.length, ...Array(config.perMinute).fill(Date.now()));
-}
-
-/** Parse a server-sent event stream into { event, data } pairs, data JSON-decoded. */
-export async function* readEvents(body) {
-	const reader = body.getReader();
-	const decoder = new TextDecoder();
-	let buffer = "";
-
-	for (;;) {
-		const { done, value } = await reader.read();
-		buffer += decoder.decode(value, { stream: !done });
-
-		let end;
-		while ((end = buffer.indexOf("\n\n")) !== -1) {
-			const block = buffer.slice(0, end);
-			buffer = buffer.slice(end + 2);
-
-			let event = "message";
-			const data = [];
-			for (const line of block.split("\n")) {
-				if (line.startsWith("event:")) event = line.slice(6).trim();
-				else if (line.startsWith("data:")) data.push(line.slice(5).trimStart());
-			}
-			if (data.length) yield { event, data: JSON.parse(data.join("\n")) };
-		}
-
-		if (done) return;
-	}
-}
-
-// Words that don't change what's being asked: "How much does a project cost?"
-// and "how much does a website cost" ask the same thing.
-const FILLER = new Set(
-	"a an the do does did is are be can could will would you your we our us i my me it of to for in on at with and please website site project".split(" "),
-);
-
-/**
- * The same question: the same words that matter, ignoring case, punctuation and
- * filler. Any other word added or swapped makes a different question, which
- * the AI answers ("a Webflow website audit" isn't "a Webflow website").
- */
-export function sameQuestion(a, b) {
-	const words = (text) => new Set((text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((word) => !FILLER.has(word)));
-	const one = words(a);
-	const two = words(b);
-	return one.size > 0 && one.size === two.size && [...one].every((word) => two.has(word));
-}
-
-function discoveryLink(question) {
-	return `${config.handoffPath}?notes=${encodeURIComponent(question)}`;
-}
-
-/**
- * The answers kept in this browser in the last day, newest first. An older
- * one, or one saved before answers had a time, is gone. Storage can be refused (a
- * private window, blocked site data), and then nothing is kept: the box still
- * answers, it just forgets on the next page.
- */
-export function loadAnswers() {
-	try {
-		const list = JSON.parse(localStorage.getItem(config.storageKey) || "[]");
-		const since = Date.now() - config.keepMs;
-		return Array.isArray(list)
-			? list.filter((item) => typeof item?.question === "string" && typeof item.answer === "string" && item.at > since)
-			: [];
-	} catch {
-		return [];
-	}
-}
-
-function saveAnswers(list) {
-	try {
-		localStorage.setItem(config.storageKey, JSON.stringify(list.slice(0, config.keep)));
-	} catch {
-		// Refused: see loadAnswers.
-	}
-}
-
-function keepAnswer(item, at = 0) {
-	const list = loadAnswers().filter((kept) => kept.id !== item.id);
-	list.splice(at, 0, item);
-	saveAnswers(list);
-}
-
-function forgetAnswer(id) {
-	saveAnswers(loadAnswers().filter((item) => item.id !== id));
-}
-
-function node(tag, className) {
-	const element = document.createElement(tag);
-	if (className) element.className = className;
-	return element;
-}
-
-function pause(ms) {
-	return ms > 0 ? new Promise((resolve) => setTimeout(resolve, ms)) : Promise.resolve();
-}
-
-// Clarity loads only after cookie consent, so before then there is nothing to tell.
-function track(name) {
-	window.clarity?.("event", name);
-}
-
-/**
- * The bot check (Cloudflare Turnstile) vouches for the visitor with a single-
- * use pass the Worker checks. It takes a second or two, so a spare pass is
- * fetched as the box comes near the screen, on focus, and after each answer;
- * a question takes the spare if it's still fresh (passes last five minutes).
- *
- * A pass that doesn't come within config.botCheckMs, or comes back as an
- * error, is given up and one fresh pass is tried. Each pass is its own hidden
- * widget, removed once it has answered. Turnstile's own retrying is off: left
- * on, a failing check can go on retrying for half a minute before it
- * says anything.
- */
-const PASS_LIFE_MS = 4 * 60 * 1000;
-let turnstile = null;
-let spare = null;
-
-// A spare is used only while fresh, and only for the widget it was made by.
-const fresh = () => spare && spare.key === config.turnstileSiteKey && Date.now() - spare.at < PASS_LIFE_MS;
-
-export function prepareToken() {
-	if (!config.turnstileSiteKey || fresh()) return;
-	const pass = newPass();
-	// A spare that fails is dropped at once, so a question doesn't spend a try on it.
-	pass.catch(() => {
-		if (spare?.pass === pass) spare = null;
-	});
-	spare = { pass, at: Date.now(), key: config.turnstileSiteKey };
-}
-
-async function botCheck(abort) {
-	if (!config.turnstileSiteKey) return "";
-	let pass = fresh() ? spare.pass : null;
-	spare = null;
-	for (let tries = 1; ; tries++) {
-		try {
-			return await until(pass ?? newPass(), abort);
-		} catch (error) {
-			if (abort.aborted || tries === 2) throw error;
-			pass = null;
-		}
-	}
-}
-
-function newPass() {
-	return new Promise((resolve, reject) => {
-		const holder = node("div");
-		let api;
-		let widget;
-		let over = false;
-		const end = (settle, value) => {
-			if (over) return;
-			over = true;
-			clearTimeout(timer);
-			// Removed once render has returned its id; a pass can answer inside render.
-			queueMicrotask(() => {
-				if (widget !== undefined) api.remove(widget);
-				holder.remove();
-			});
-			settle(value);
-		};
-		const timer = setTimeout(() => end(reject, new Error("bot check took too long")), config.botCheckMs);
-
-		turnstile ??= new Promise((ready, failed) => {
-			const script = document.createElement("script");
-			script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-			script.onload = () => ready();
-			script.onerror = () => {
-				turnstile = null;
-				script.remove();
-				failed(new Error("bot check didn't load"));
-			};
-			document.head.append(script);
-		});
-		turnstile.then(
-			() => {
-				if (over) return;
-				api = window.turnstile;
-				document.body.append(holder);
-				widget = api.render(holder, {
-					sitekey: config.turnstileSiteKey,
-					retry: "never",
-					callback: (token) => end(resolve, token),
-					"error-callback": () => {
-						end(reject, new Error("bot check failed"));
-						return true;
-					},
-					"expired-callback": () => end(reject, new Error("bot check expired")),
-					"timeout-callback": () => end(reject, new Error("bot check timed out")),
-				});
-			},
-			(error) => end(reject, error),
-		);
-	});
-}
-
-/** The promise's result, unless the signal aborts first. */
-function until(promise, abort) {
-	return new Promise((resolve, reject) => {
-		if (abort.aborted) return reject(abort.reason);
-		const stop = () => reject(abort.reason);
-		abort.addEventListener("abort", stop, { once: true });
-		promise.then(resolve, reject).finally(() => abort.removeEventListener("abort", stop));
-	});
+// One polite status per box, there from the start: a region created along
+// with its message is often not heard at all.
+// Hidden by the site's u-visually-hidden utility (the base embed).
+function liveRegion(component) {
+	const region = node("div", "u-visually-hidden");
+	region.setAttribute("role", "status");
+	component.append(region);
+	return region;
 }

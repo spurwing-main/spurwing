@@ -4,7 +4,11 @@ const motion = vi.hoisted(() => ({ animate: vi.fn() }));
 
 vi.mock("motion", () => ({ animate: motion.animate }));
 
-import { config, initAiFaq, loadAnswers, readEvents, sameQuestion } from "./ai-faq.js";
+import { initAiFaq } from "./ai-faq.js";
+import { config } from "./ask/config.js";
+import { loadAnswers } from "./ask/saved-answers.js";
+import { sameQuestion } from "./ask/same-question.js";
+import { readEvents } from "./ask/send-question.js";
 import { initFaq } from "./faq.js";
 
 const markup = `

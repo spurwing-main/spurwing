@@ -40,7 +40,7 @@ Pushing changes nothing on the site: it stays on the commit in its script tag. T
 
 1. Add `src/modules/GROUP/name.js`, exporting `initName(root, { signal })`.
 2. Return early if its markup is not on the page.
-3. Add it to `src/modules/index.js`. A test fails if you forget.
+3. Add it to `src/modules/index.js`. A test fails if you forget. A module too big for one file keeps its parts in a folder beside it, like `faq/ask/`.
 4. Add a row to `MODULES.md`.
 
 Rules that prevent bugs we have had before:

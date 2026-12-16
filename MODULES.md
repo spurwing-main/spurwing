@@ -30,6 +30,19 @@ All in `src/modules/`. The comment at the top of each file has the detail.
 | [`faq/faq.js`](src/modules/faq/faq.js) | Opens, closes and reveals FAQ cards | Every page with FAQs |
 | [`faq/ai-faq.js`](src/modules/faq/ai-faq.js) | "Ask your own question" box and its answers | Every page with FAQs |
 
+The ask box is split into parts in [`faq/ask/`](src/modules/faq/ask):
+
+| File | What it does |
+| --- | --- |
+| `config.js` | Settings and wording |
+| `answer-card.js` | One answer: writing it, finishing it, removing it |
+| `send-question.js` | Asks the service and reads its reply |
+| `bot-check.js` | The bot check each question carries |
+| `saved-answers.js` | Answers kept in the visitor's browser for a day |
+| `same-question.js` | Whether two questions ask the same thing |
+| `undo-note.js` | "Question removed", with Undo |
+| `helpers.js` | Small parts they share |
+
 ## Motion
 
 | File | What the visitor gets | Where |
