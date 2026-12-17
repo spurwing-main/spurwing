@@ -92,7 +92,7 @@ describe("initPageTransition", () => {
 		// jsdom has no matchMedia, and the router reads it on start.
 		vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener() {} }));
 		document.body.innerHTML =
-			'<div class="page-wrap"><nav class="nav"></nav>' +
+			'<div class="page-wrap"><nav class="nav" data-nav></nav>' +
 			'<main class="main-wrap"></main><div class="footer"></div></div>';
 	});
 
@@ -118,7 +118,7 @@ describe("initPageTransition", () => {
 	});
 
 	it("stays out of the way on a page with nothing to swap", () => {
-		document.body.innerHTML = '<div class="page-wrap"><nav class="nav"></nav></div>';
+		document.body.innerHTML = '<div class="page-wrap"><nav class="nav" data-nav></nav></div>';
 
 		initPageTransition();
 

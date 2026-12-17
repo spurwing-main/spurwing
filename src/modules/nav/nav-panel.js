@@ -29,7 +29,7 @@ import { animate } from "motion";
 // nav-auto-hide.js translates the nav away on the way down.
 
 const navPanelConfig = {
-	navSelector: ".nav",
+	navSelector: "[data-nav]",
 	// These two divs reject every settings write — a custom attribute and a DOM
 	// id both read back empty, while a native Collection List beside them keeps
 	// one fine. Both were authored as WHTML rather than built in the Designer,

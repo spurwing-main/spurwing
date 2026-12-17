@@ -3,7 +3,7 @@
 // open, and while focus is inside it.
 
 const navAutoHideConfig = {
-	navSelector: ".nav",
+	navSelector: "[data-nav]",
 	hiddenClass: "is-hidden",
 	lockSelectors: [".nav_layout.is-open"],
 	showOnUpDelta: 14,

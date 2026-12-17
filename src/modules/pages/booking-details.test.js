@@ -2,16 +2,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { initBookingDetails } from "./booking-details.js";
 
-const row = (label) => `<div class="booking-details_row"><div>${label}</div><div></div></div>`;
+const row = (name) => `<div data-booking-row="${name}"><div>${name}</div><div></div></div>`;
 
 describe("booking details", () => {
 	beforeEach(() => {
 		sessionStorage.clear();
 		vi.stubGlobal("plausible", vi.fn());
 		vi.stubGlobal("clarity", vi.fn());
-		document.body.innerHTML = `<section class="section_booking-details" hidden>
-			<div class="booking-details_head"></div>
-			${["Name", "Email", "Description", "Start time", "End time"].map(row).join("")}
+		document.body.innerHTML = `<section data-booking hidden>
+			<div data-booking-head></div>
+			${["name", "email", "description", "start", "end"].map(row).join("")}
 			<a data-booking-reschedule href="#">Reschedule</a>
 		</section>`;
 	});
@@ -26,7 +26,7 @@ describe("booking details", () => {
 
 		initBookingDetails();
 
-		expect(document.querySelector(".section_booking-details").hidden).toBe(false);
+		expect(document.querySelector("[data-booking]").hidden).toBe(false);
 		expect(document.body.textContent).toContain("sam@example.com");
 		expect(plausible).toHaveBeenCalledTimes(1);
 		expect(location.pathname + location.search).toBe("/discovery-call/booked");
@@ -37,7 +37,7 @@ describe("booking details", () => {
 
 		initBookingDetails();
 
-		expect(document.querySelector(".section_booking-details").hidden).toBe(true);
+		expect(document.querySelector("[data-booking]").hidden).toBe(true);
 		expect(plausible).not.toHaveBeenCalled();
 	});
 });

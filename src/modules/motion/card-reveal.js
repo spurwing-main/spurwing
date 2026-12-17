@@ -1,27 +1,10 @@
-// Reveals work and team cards as they enter the screen, staggering each grid so
-// they arrive on a diagonal. Reduced motion shows every card at once.
+// Reveals work and team cards as they enter the screen, each a little after the
+// one before it. Reduced motion shows every card at once.
 
 const cardRevealConfig = {
-	// Cards reveal when these enter the viewport.
-	itemSelectors: [".work_list-item", ".team_item"],
-
-	// Each group stages its own delay. `columns: "measure"` reads the rendered
-	// grid, because the team grid's column count comes from CSS. `appliesTo` is
-	// the element that carries --stagger: ":self" for the item itself.
-	staggerGroups: [
-		{
-			containerSelector: ".work-list_list",
-			itemSelector: ":scope > .work_list-item",
-			appliesTo: ".work-item_component",
-			columns: 1,
-		},
-		{
-			containerSelector: ".team_grid",
-			itemSelector: ":scope > .team_item",
-			appliesTo: ":self",
-			columns: "measure",
-		},
-	],
+	// Each card in a marked list reveals when it enters the viewport.
+	item: '[data-reveal="list"] > [role="listitem"]',
+	card: '[data-reveal="card"]',
 
 	revealedAttr: "data-in-viewport",
 	optOutAttr: "data-reveal-disabled",
@@ -33,30 +16,22 @@ const cardRevealConfig = {
 export function initCardReveal(root = document, { signal } = {}) {
 	// No sentinel on documentElement: it would survive a page transition and stop
 	// the next page's cards ever revealing. boot.js runs each module once a page.
-	const cards = [...root.querySelectorAll(".work-item_component, .team_item")];
+	const cards = [...root.querySelectorAll(cardRevealConfig.card)];
 
 	if (!cards.length) return;
 
 	// Opting every card out is what the CSS reads to show them immediately, with
 	// no transition. It is the one place that is the right thing to do.
 	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-		// `cards` is already the element the CSS reads.
 		cards.forEach((card) => card.setAttribute(cardRevealConfig.optOutAttr, ""));
 		return;
 	}
 
-	// THE TWO ATTRIBUTES LIVE ON DIFFERENT ELEMENTS, because the CSS reads them
-	// from different places:
-	//
-	//   .work_list-item[data-in-viewport] .work-item_component  — on the item
-	//   .work-item_component[data-reveal-disabled]               — on the card
-	//
-	// A work card is a .work-item_component inside a .work_list-item; a team card
-	// is one element doing both jobs. Reading the opt-out off the item answered
-	// false for every work card ever opted out, which is how a held card stayed
-	// held. Only reduced motion opts a card out now, and it does so on the card.
-	const cardOf = (item) => item.querySelector(".work-item_component") ?? item;
-	const optedOut = (element) => cardOf(element).hasAttribute(cardRevealConfig.optOutAttr);
+	// The CSS reads the two attributes from different elements: the reveal from
+	// the list item, the opt-out from the card. A work card sits inside its list
+	// item; a team card is both.
+	const cardOf = (item) => item.querySelector(cardRevealConfig.card) ?? item;
+	const optedOut = (item) => cardOf(item).hasAttribute(cardRevealConfig.optOutAttr);
 
 	function onScreen(element) {
 		const box = element.getBoundingClientRect();
@@ -64,44 +39,16 @@ export function initCardReveal(root = document, { signal } = {}) {
 		return box.bottom > 0 && box.top < (window.innerHeight || 0);
 	}
 
-	// Items that share a top edge are one row, so counting them counts the grid's
-	// columns without needing to know the CSS.
-	function measureColumns(items) {
-		if (items.length < 2) return 1;
+	// Each card in a list waits a little longer than the one before, up to a
+	// ceiling so a long list does not trail off.
+	for (const list of root.querySelectorAll('[data-reveal="list"]')) {
+		const items = [...list.children].filter((item) => item.matches(cardRevealConfig.item) && !optedOut(item));
 
-		const topOfFirstRow = items[0].offsetTop;
-		const inFirstRow = items.findIndex((item) => item.offsetTop !== topOfFirstRow);
+		items.forEach((item, index) => {
+			const delay = Math.min(index * cardRevealConfig.stepMs, cardRevealConfig.maxDelayMs);
 
-		return inFirstRow === -1 ? items.length : Math.max(1, inFirstRow);
-	}
-
-	// Cards come in on a diagonal: later columns and later rows wait longer, up
-	// to a ceiling so a long list does not trail off.
-	function applyStagger() {
-		for (const group of cardRevealConfig.staggerGroups) {
-			for (const container of root.querySelectorAll(group.containerSelector)) {
-				const items = [...container.querySelectorAll(group.itemSelector)].filter(
-					(item) => !optedOut(item),
-				);
-
-				if (!items.length) continue;
-
-				const columns = group.columns === "measure" ? measureColumns(items) : group.columns;
-
-				items.forEach((item, index) => {
-					const target = group.appliesTo === ":self" ? item : item.querySelector(group.appliesTo);
-
-					// Skip, never throw: the reveal CSS holds every card at opacity 0
-					// until this runs, so one malformed item used to take the whole
-					// grid down with it.
-					if (!target) return;
-
-					const delay = Math.min(index * cardRevealConfig.stepMs, cardRevealConfig.maxDelayMs);
-
-					target.style.setProperty("--stagger", `${delay}ms`);
-				});
-			}
-		}
+			cardOf(item).style.setProperty("--stagger", `${delay}ms`);
+		});
 	}
 
 	const observer = new IntersectionObserver(
@@ -118,8 +65,6 @@ export function initCardReveal(root = document, { signal } = {}) {
 		// for good. See the same note in anim.js.
 		{ threshold: cardRevealConfig.threshold },
 	);
-
-	applyStagger();
 
 	// A card already on screen when this runs is REVEALED, not opted out.
 	//
@@ -146,7 +91,7 @@ export function initCardReveal(root = document, { signal } = {}) {
 		observer.observe(item);
 	}
 
-	const selector = cardRevealConfig.itemSelectors.join(",");
+	const selector = cardRevealConfig.item;
 
 	root.querySelectorAll(selector).forEach(claim);
 
@@ -167,28 +112,7 @@ export function initCardReveal(root = document, { signal } = {}) {
 
 	late.observe(root === document ? document.documentElement : root, { childList: true, subtree: true });
 
-	let resizeFrame = 0;
-	let lastWidth = window.innerWidth;
-
-	// --stagger is the transition delay, so rewriting it restarts a reveal that is
-	// already running and Safari resolves that by jumping to the end state. iOS
-	// fires resize every time the address bar collapses on scroll, which is why
-	// cards scrolled into view there sometimes appeared instantly. Only the column
-	// count feeds the stagger, and that only moves with the width.
-	window.addEventListener(
-		"resize",
-		() => {
-			if (window.innerWidth === lastWidth) return;
-
-			lastWidth = window.innerWidth;
-			cancelAnimationFrame(resizeFrame);
-			resizeFrame = requestAnimationFrame(applyStagger);
-		},
-		{ signal },
-	);
-
 	signal?.addEventListener("abort", () => {
-		cancelAnimationFrame(resizeFrame);
 		observer.disconnect();
 		late.disconnect();
 	});

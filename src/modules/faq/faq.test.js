@@ -93,7 +93,7 @@ describe("initFaq", () => {
 					<div data-ai-faq="ask"><div class="faq-card"></div></div>
 					${card("Kept AI answer", 'data-ai-faq="answer"')}
 				</div>
-				<div data-anim-group><div class="w-dyn-item">${card("Written")}</div></div>
+				<div data-anim-group><div class="w-dyn-item" role="listitem">${card("Written")}</div></div>
 				<div class="faqs_extra">${card("Picked")}</div>
 			</section></main>
 		`;

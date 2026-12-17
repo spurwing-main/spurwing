@@ -4,15 +4,11 @@ import { animate, inView } from "motion";
 // capabilities section, and back in when they leave it.
 
 export function initApproachHero(root = document, { signal } = {}) {
-	const section = root.querySelector(".section_caps");
+	const section = root.querySelector("[data-fade-out-trigger]");
+	const blur = root.querySelector("[data-fade-out]");
 
-	if (!section) return;
-
-	// The services pages reuse .section_caps for their process steps, without
-	// the hero's blur; there is nothing to fade there.
-	const blur = root.querySelector(".progressive-blur[data-fade-out]");
-
-	if (!blur) return;
+	// The services pages share the section, without the hero's blur.
+	if (!section || !blur) return;
 
 	blur.style.setProperty("--fade", "1");
 

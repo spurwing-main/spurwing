@@ -25,7 +25,7 @@ describe("initNavAutoHide", () => {
 			return 1;
 		});
 		vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({ height: NAV_HEIGHT });
-		document.body.innerHTML = '<div class="nav"><div class="nav_layout"></div></div>';
+		document.body.innerHTML = '<div class="nav" data-nav><div class="nav_layout"></div></div>';
 	});
 
 	afterEach(() => {

@@ -12,7 +12,7 @@ describe("initApproachHero", () => {
 
 		await initApproachHero();
 
-		// The module only claims a blur inside .section_caps; with no section it
+		// The module only claims a blur beside a [data-fade-out-trigger] section; with no section it
 		// must leave --fade alone rather than pin it to 1.
 		expect(document.querySelector(".progressive-blur").style.getPropertyValue("--fade")).toBe("");
 	});

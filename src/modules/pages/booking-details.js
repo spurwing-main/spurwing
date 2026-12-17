@@ -8,11 +8,11 @@ import { trackBooking } from "../../visit-source.js";
 // out of the address, so a refresh shows the page without them.
 
 export function initBookingDetails(root = document) {
-	const section = root.querySelector(".section_booking-details");
+	const section = root.querySelector("[data-booking]");
 
 	if (!section) return;
 
-	const rows = [...section.querySelectorAll(".booking-details_row")];
+	const rows = [...section.querySelectorAll("[data-booking-row]")];
 
 	for (const row of rows) {
 		row.hidden = true;
@@ -30,8 +30,8 @@ export function initBookingDetails(root = document) {
 		name: params.get("attendeeName"),
 		email: params.get("email"),
 		description: params.get("description"),
-		"start time": formatBookingDate(params.get("startTime")),
-		"end time": formatBookingDate(params.get("endTime")),
+		start: formatBookingDate(params.get("startTime")),
+		end: formatBookingDate(params.get("endTime")),
 	};
 
 	// Counted first, then cal.com's name and email are taken out of this
@@ -47,8 +47,8 @@ export function initBookingDetails(root = document) {
 		return;
 	}
 
-	for (const label in values) {
-		setBookingValue(section, label, values[label]);
+	for (const name in values) {
+		setBookingValue(section, name, values[name]);
 	}
 
 	setupRescheduleLink(section, uid, values.email);
@@ -60,42 +60,14 @@ export function initBookingDetails(root = document) {
 	revealRows(section);
 }
 
-function setBookingValue(section, label, value) {
-	const row = getBookingRow(section, label);
+function setBookingValue(section, name, value) {
+	const row = section.querySelector(`[data-booking-row="${name}"]`);
 
-	// A Designer renaming a label to "E-mail", or Webflow writing a non-breaking
-	// space into one, used to throw here — before the section was unhidden, so
-	// the visitor arriving from cal.com got a heading and an empty box. One row
-	// we cannot find costs that row.
-	if (!row) return;
+	// A row taken off the page costs that row, not the whole confirmation.
+	if (!row || !value) return;
 
-	const valueElement = row.children[1];
-
-	if (!valueElement) {
-		throw new Error(`Booking row "${label}" is missing a value element.`);
-	}
-
-	if (!value) {
-		row.hidden = true;
-		return;
-	}
-
-	valueElement.textContent = value;
+	row.lastElementChild.textContent = value;
 	row.hidden = false;
-}
-
-function getBookingRow(section, label) {
-	const rows = section.querySelectorAll(".booking-details_row");
-
-	for (const row of rows) {
-		const rowLabel = row.children[0]?.textContent.replace(/\s+/g, " ").trim().toLowerCase();
-
-		if (rowLabel === label) {
-			return row;
-		}
-	}
-
-	return null;
 }
 
 function setupRescheduleLink(section, uid, email) {
@@ -115,7 +87,7 @@ function setupRescheduleLink(section, uid, email) {
 }
 
 function updateLastVisibleRow(section) {
-	const rows = [...section.querySelectorAll(".booking-details_row")];
+	const rows = [...section.querySelectorAll("[data-booking-row]")];
 	const visibleRows = rows.filter((row) => !row.hidden);
 
 	for (const row of rows) {
@@ -127,7 +99,7 @@ function updateLastVisibleRow(section) {
 
 function revealRows(section) {
 	const items = section.querySelectorAll(
-		".booking-details_head, .booking-details_row:not([hidden])",
+		"[data-booking-head], [data-booking-row]:not([hidden])",
 	);
 
 	animate(

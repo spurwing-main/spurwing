@@ -17,7 +17,7 @@
 const pageTransitionConfig = {
 	swap: ["main.main-wrap", ".footer"], // in document order, inside `wrapper`
 	wrapper: ".page-wrap",
-	nav: ".nav",
+	nav: "[data-nav]",
 
 	// A page can opt out of swapping from the Designer, for anything that turns
 	// out to own its DOM and cannot be told to re-read it.
@@ -157,7 +157,7 @@ export function initPageTransition(root = document) {
 
 	/* --- shell ----------------------------------------------------------- */
 
-	// /discovery-call has no .nav and no .footer. Swapping into a different
+	// /discovery-call has no nav and no .footer. Swapping into a different
 	// shell would leave the wrong chrome on screen, so a mismatch is a full load.
 	const shellOf = (doc) =>
 		[...pageTransitionConfig.swap, pageTransitionConfig.nav]

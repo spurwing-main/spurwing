@@ -6,9 +6,9 @@ import { initCardReveal } from "./card-reveal.js";
 // from different elements, so where each one lands is the whole behaviour.
 function grid({ onScreen = true } = {}) {
 	document.body.innerHTML = `
-		<div class="work-list_list">
-			<div class="work_list-item"><a class="work-item_component"></a></div>
-			<div class="work_list-item"><a class="work-item_component"></a></div>
+		<div data-reveal="list">
+			<div role="listitem"><a data-reveal="card"></a></div>
+			<div role="listitem"><a data-reveal="card"></a></div>
 		</div>
 	`;
 
@@ -16,11 +16,11 @@ function grid({ onScreen = true } = {}) {
 	// screen, so each case says which it wants.
 	const box = onScreen ? { top: 10, bottom: 300 } : { top: 5000, bottom: 5400 };
 
-	for (const item of document.querySelectorAll(".work_list-item")) {
+	for (const item of document.querySelectorAll('[role="listitem"]')) {
 		item.getBoundingClientRect = () => box;
 	}
 
-	return [...document.querySelectorAll(".work_list-item")];
+	return [...document.querySelectorAll('[role="listitem"]')];
 }
 
 describe("initCardReveal", () => {
@@ -55,7 +55,7 @@ describe("initCardReveal", () => {
 
 		for (const item of items) {
 			expect(item.hasAttribute("data-in-viewport")).toBe(true);
-			expect(item.querySelector(".work-item_component").hasAttribute("data-reveal-disabled")).toBe(false);
+			expect(item.querySelector('[data-reveal="card"]').hasAttribute("data-reveal-disabled")).toBe(false);
 		}
 	});
 
@@ -64,12 +64,12 @@ describe("initCardReveal", () => {
 
 		initCardReveal();
 
-		const delays = items.map((item) => item.querySelector(".work-item_component").style.getPropertyValue("--stagger"));
+		const delays = items.map((item) => item.querySelector('[data-reveal="card"]').style.getPropertyValue("--stagger"));
 
 		expect(delays).toEqual(["0ms", "70ms"]);
 	});
 
-	// The rule is .work_list-item[data-in-viewport] .work-item_component, so this
+	// The rule is [data-in-viewport] .work-item_component, so this
 	// one belongs on the item and not on the card.
 	it("marks a card that arrives later on the list item", () => {
 		vi.stubGlobal(
@@ -92,7 +92,7 @@ describe("initCardReveal", () => {
 
 		for (const item of items) {
 			expect(item.hasAttribute("data-in-viewport")).toBe(true);
-			expect(item.querySelector(".work-item_component").hasAttribute("data-in-viewport")).toBe(false);
+			expect(item.querySelector('[data-reveal="card"]').hasAttribute("data-in-viewport")).toBe(false);
 		}
 	});
 
@@ -104,7 +104,7 @@ describe("initCardReveal", () => {
 		initCardReveal();
 
 		for (const item of items) {
-			expect(item.querySelector(".work-item_component").hasAttribute("data-reveal-disabled")).toBe(true);
+			expect(item.querySelector('[data-reveal="card"]').hasAttribute("data-reveal-disabled")).toBe(true);
 		}
 	});
 });

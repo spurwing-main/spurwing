@@ -96,8 +96,8 @@ export function open(item) {
  */
 function reveal(component) {
 	component.setAttribute("data-anim-together", "");
-	component.querySelectorAll(".faq-card").forEach((card, index) => {
-		const unit = card.closest(".w-dyn-item") ?? card;
+	component.querySelectorAll('[data-ai-faq="ask"] > :first-child, [data-accordion="item"]').forEach((card, index) => {
+		const unit = card.closest('[role="listitem"]') ?? card;
 		unit.setAttribute("data-anim", "card");
 		unit.style.setProperty("--anim-i", String(Math.min(index, 6)));
 	});

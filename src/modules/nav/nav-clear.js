@@ -13,13 +13,13 @@
  */
 export function initNavClear(root = document, { signal } = {}) {
 	const hero = root.querySelector("[data-nav-clear]");
-	const nav = document.querySelector(".nav");
+	const nav = document.querySelector("[data-nav]");
 
 	if (!hero || !nav) return;
 
 	// The split hero's sky fades to white over its last 15.625rem, where white
 	// nav text would vanish, so the nav turns solid as the fade reaches it.
-	const fade = hero.querySelector(".hero-split_bg-fade")?.offsetHeight ?? 0;
+	const fade = hero.querySelector("[data-nav-clear-fade]")?.offsetHeight ?? 0;
 	const observer = new IntersectionObserver(
 		([entry]) => nav.toggleAttribute("data-nav-solid", !entry.isIntersecting),
 		{ rootMargin: `-${Math.round(nav.offsetHeight + fade)}px 0px 0px 0px` },

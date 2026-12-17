@@ -5,7 +5,7 @@ import { requireElement } from "../../dom.js";
 // each card is itself a filter control.
 
 export function initWorkArchive(root = document, { signal } = {}) {
-	const section = root.querySelector(".section_work-archive");
+	const section = root.querySelector("[data-work-archive]");
 
 	if (!section) return;
 
@@ -14,7 +14,7 @@ export function initWorkArchive(root = document, { signal } = {}) {
 	const clear = requireElement(filters, '[fs-list-element="clear"]', "Finsweet clear");
 
 	const fieldSelector = 'input[fs-list-field="sector"]';
-	const itemTagSelector = '.work-archive_card [fs-list-field="sector"].tag';
+	const itemTagSelector = '[fs-list-field="sector"]';
 	const activeClass = "is-list-active";
 
 	let syncFrame = 0;
@@ -47,7 +47,7 @@ export function initWorkArchive(root = document, { signal } = {}) {
 			return target;
 		}
 
-		const tag = target.closest(".tag");
+		const tag = target.closest('[role="listitem"]');
 
 		if (!tag || !filters.contains(tag)) {
 			return null;
@@ -186,7 +186,8 @@ export function initWorkArchive(root = document, { signal } = {}) {
 			event.preventDefault();
 			event.stopPropagation();
 
-			clearFilter();
+			// After the click: a cancelled click puts the radio back as it was.
+			setTimeout(clearFilter);
 		},
 		true,
 	);

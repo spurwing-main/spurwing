@@ -9,16 +9,16 @@ All in `src/modules/`. The comment at the top of each file has the detail.
 | [`nav/nav-panel.js`](src/modules/nav/nav-panel.js) | Opens the Work and About menus | Every page |
 | [`nav/menu-toggle.js`](src/modules/nav/menu-toggle.js) | Opens the phone menu | Every page |
 | [`nav/nav-auto-hide.js`](src/modules/nav/nav-auto-hide.js) | Hides the nav on the way down, shows it on the way up | Every page |
-| [`nav/nav-clear.js`](src/modules/nav/nav-clear.js) | See-through nav over a photo hero | Design, Development |
+| [`nav/nav-clear.js`](src/modules/nav/nav-clear.js) | See-through nav over a photo hero | Design, Development, Migration, Support |
 
 ## Sliders
 
 | File | What the visitor gets | Where |
 | --- | --- | --- |
 | [`sliders/more-work-slider.js`](src/modules/sliders/more-work-slider.js) | "More selected work" cards | Most pages, and the Work menu |
-| [`sliders/case-study-slider.js`](src/modules/sliders/case-study-slider.js) | Case study cards with a progress bar | Webflow agency, Design, Development |
+| [`sliders/case-study-slider.js`](src/modules/sliders/case-study-slider.js) | Case study cards with a progress bar | Webflow agency, Development, Migration, Support |
 | [`sliders/impact-slider.js`](src/modules/sliders/impact-slider.js) | "The impact" cards. Still when they all fit | Case studies |
-| [`sliders/rightway.js`](src/modules/sliders/rightway.js) | Card grid that becomes a slider on small screens | Home, Webflow agency, Design, Development |
+| [`sliders/rightway.js`](src/modules/sliders/rightway.js) | Card grid that becomes a slider on small screens | Home, Webflow agency, Design, Development, Migration, Support |
 | [`sliders/caps.js`](src/modules/sliders/caps.js) | Capability image carousels | Approach |
 | [`sliders/quote-fade.js`](src/modules/sliders/quote-fade.js) | Testimonials that fade from one to the next | Discovery call |
 | [`sliders/slider-controls.js`](src/modules/sliders/slider-controls.js) | Dots and grab cursor the sliders share | Helper |
@@ -54,9 +54,9 @@ The ask box is split into parts in [`faq/ask/`](src/modules/faq/ask):
 | [`motion/cursor.js`](src/modules/motion/cursor.js) | The label that follows the pointer, such as "Drag" | Every page |
 | [`motion/wave.js`](src/modules/motion/wave.js) | The waving hand on "Discuss a project" | Most pages |
 | [`motion/ticker.js`](src/modules/motion/ticker.js) | Strips that drift sideways and can be dragged | Home, About, Approach |
-| [`motion/client-logos.js`](src/modules/motion/client-logos.js) | Client logos that take turns | Webflow agency, Design, Development |
-| [`motion/next-cards.js`](src/modules/motion/next-cards.js) | Hover motion on the two Next steps cards | Webflow agency, Design, Development |
-| [`motion/bg-video.js`](src/modules/motion/bg-video.js) | Plays a background video near the screen | Webflow agency, Design, Development |
+| [`motion/client-logos.js`](src/modules/motion/client-logos.js) | Client logos that take turns | Webflow agency, Design, Development, Migration, Support |
+| [`motion/next-cards.js`](src/modules/motion/next-cards.js) | Hover motion on the two Next steps cards | Webflow agency, Design, Development, Migration, Support |
+| [`motion/bg-video.js`](src/modules/motion/bg-video.js) | Plays a background video near the screen | Webflow agency, Design, Development, Migration, Support |
 | [`motion/img-parallax.js`](src/modules/motion/img-parallax.js) | Team photo that drifts as you scroll | Home |
 | [`motion/approach-hero.js`](src/modules/motion/approach-hero.js) | Blur over the hero that clears on scroll | Approach |
 
@@ -64,7 +64,7 @@ The ask box is split into parts in [`faq/ask/`](src/modules/faq/ask):
 
 | File | What the visitor gets | Where |
 | --- | --- | --- |
-| [`pages/process-tabs.js`](src/modules/pages/process-tabs.js) | Process steps with tabs and a progress line | Webflow agency, Design, Development |
+| [`pages/process-tabs.js`](src/modules/pages/process-tabs.js) | Process steps with tabs and a progress line | Webflow agency, Design, Development, Migration, Support |
 | [`pages/pick-tabs.js`](src/modules/pages/pick-tabs.js) | Tabs the visitor picks, one panel at a time | Design, Support |
 | [`pages/compare.js`](src/modules/pages/compare.js) | Drag to compare before and after | Design |
 | [`pages/platform-reel.js`](src/modules/pages/platform-reel.js) | The CMS you are moving from, one at a time | Migration |

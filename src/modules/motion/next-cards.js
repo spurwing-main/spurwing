@@ -5,18 +5,18 @@ import { claimOnce } from "../../dom.js";
 /**
  * Hover motion on the two Next steps cards. Every movement is a spring.
  *
- * People (`.next-team_list`): the ring of faces winds up to speed and stretches
+ * People (`data-next-card-ring`): the ring of faces winds up to speed and stretches
  * outward as it spins, like something elastic being turned. Leaving lets
  * friction take the speed away, so it coasts down, draws back in with a little
  * give, and stays where it stopped. Faces stay upright and the same size.
  *
- * Projects (`.next-card_shot-wrap`): the front screenshot drops, passes under
+ * Projects (`data-next-card-shots`): the front screenshot drops, passes under
  * the other two once it is clear of them, and rises into the back of the pile
  * while the others settle forward. It repeats while the pointer stays.
  *
- * The section is built on each page rather than as a component, so each card
- * is found by its own markup and marked with data-next-card for the CSS in the
- * Global code "agency" embed. Touch and reduced motion get the cards as built.
+ * The Next step card component carries data-next-card, empty. This fills in
+ * which of the two it is, and the CSS in the Global code "agency" embed starts
+ * from there, so reduced motion gets the cards as built.
  */
 
 const config = {
@@ -36,18 +36,18 @@ const config = {
 };
 
 export function initNextCards(root = document, { signal } = {}) {
-	const lists = [...root.querySelectorAll(".next-card .next-team_list")];
-	const wraps = [...root.querySelectorAll(".next-card .next-card_shot-wrap")];
+	const lists = [...root.querySelectorAll("[data-next-card-ring]")];
+	const wraps = [...root.querySelectorAll("[data-next-card-shots]")];
 
 	if (!lists.length && !wraps.length) return;
 	if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
 	for (const list of lists) {
-		if (claimOnce(list, "data-next-card-ready")) people(list.closest(".next-card"), list, signal);
+		if (claimOnce(list, "data-next-card-ready")) people(list.closest("[data-next-card]"), list, signal);
 	}
 
 	for (const wrap of wraps) {
-		if (claimOnce(wrap, "data-next-card-ready")) projects(wrap.closest(".next-card"), wrap, signal);
+		if (claimOnce(wrap, "data-next-card-ready")) projects(wrap.closest("[data-next-card]"), wrap, signal);
 	}
 }
 
@@ -115,15 +115,14 @@ function projects(card, wrap, signal) {
 		][n];
 
 	const imgs = [...wrap.querySelectorAll(":scope > img")];
-	const seatOf = (img) =>
-		img.classList.contains("next-card_shot-back") ? 2 : img.classList.contains("next-card_shot-mid") ? 1 : 0;
-
-	for (const img of imgs) {
-		img.dataset.seat = seatOf(img);
-		animate(img, seat(+img.dataset.seat), { duration: 0 });
-	}
 
 	if (imgs.length !== 3) return;
+
+	// Back to front in the page, so the last one is seat 0.
+	imgs.forEach((img, index) => {
+		img.dataset.seat = 2 - index;
+		animate(img, seat(2 - index), { duration: 0 });
+	});
 
 	let hovered = false;
 	let busy = false;
