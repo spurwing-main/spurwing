@@ -1,16 +1,15 @@
 import EmblaCarousel from "embla-carousel";
 
-import { freezeAndDestroy, requireElement } from "../../dom.js";
+import { claimOnce, freezeAndDestroy, requireElement } from "../../dom.js";
 import { buildDots } from "./slider-controls.js";
 
-// Turns the Rightway card grid into a slider with dots on screens too narrow for
-// the grid, and takes it apart again above that width.
+// Turns a row of cards into a slider with dots on screens too narrow for the
+// row, and takes it apart again above that width. Any section can use it: put
+// the row in a .rightway_slider and the dots after it, in one container.
 
 const rightwayConfig = {
 	sliderSelector: ".rightway_slider",
-	layoutSelector: ".rightway_layout",
-	containerSelector: ".rightway_grid",
-	cardSelector: ".rightway_card",
+	layoutSelector: ".container",
 	dotsSelector: ".rightway_dots.carousel-dots",
 	dotClass: "carousel-dot",
 	selectedDotClass: "is-selected",
@@ -19,18 +18,17 @@ const rightwayConfig = {
 };
 
 export function initRightway(root = document, { signal } = {}) {
-	const slider = root.querySelector(rightwayConfig.sliderSelector);
+	for (const slider of root.querySelectorAll(rightwayConfig.sliderSelector)) {
+		if (claimOnce(slider, "data-rightway-built")) initSlider(slider, signal);
+	}
+}
 
-	if (!slider) return;
-
+function initSlider(slider, signal) {
 	const layout = slider.closest(rightwayConfig.layoutSelector);
 
 	if (!layout) {
 		throw new Error(`missing rightway layout: expected "${rightwayConfig.layoutSelector}"`);
 	}
-
-	requireElement(slider, rightwayConfig.containerSelector, "rightway grid");
-	requireElement(slider, rightwayConfig.cardSelector, "rightway card");
 
 	const dotsNode = requireElement(layout, rightwayConfig.dotsSelector, "rightway dots");
 	const isNarrow = window.matchMedia(`(max-width: ${rightwayConfig.sliderUpTo}px)`);
@@ -87,7 +85,7 @@ export function initRightway(root = document, { signal } = {}) {
 	// the page is the opposite: the outgoing page is still on screen and opaque
 	// while it fades, so the slides stay where the reader left them.
 	signal?.addEventListener("abort", () => {
-		if (embla) freezeAndDestroy(embla, slider.querySelector(rightwayConfig.containerSelector));
+		if (embla) freezeAndDestroy(embla, slider.firstElementChild);
 
 		embla = null;
 	});

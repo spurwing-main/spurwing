@@ -18,7 +18,7 @@ All in `src/modules/`. The comment at the top of each file has the detail.
 | [`sliders/more-work-slider.js`](src/modules/sliders/more-work-slider.js) | "More selected work" cards | Most pages, and the Work menu |
 | [`sliders/case-study-slider.js`](src/modules/sliders/case-study-slider.js) | Case study cards with a progress bar | Webflow agency, Development, Migration, Support |
 | [`sliders/impact-slider.js`](src/modules/sliders/impact-slider.js) | "The impact" cards. Still when they all fit | Case studies |
-| [`sliders/rightway.js`](src/modules/sliders/rightway.js) | Card grid that becomes a slider on small screens | Home, Webflow agency, Design, Development, Migration, Support |
+| [`sliders/rightway.js`](src/modules/sliders/rightway.js) | Rows of cards that become sliders on small screens | Home, Webflow agency, Design, Development, Migration, Support |
 | [`sliders/caps.js`](src/modules/sliders/caps.js) | Capability image carousels | Approach |
 | [`sliders/quote-fade.js`](src/modules/sliders/quote-fade.js) | Testimonials that fade from one to the next | Discovery call |
 | [`sliders/slider-controls.js`](src/modules/sliders/slider-controls.js) | Dots and grab cursor the sliders share | Helper |

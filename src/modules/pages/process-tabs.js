@@ -1,6 +1,7 @@
 import { animate, inView } from "motion";
 
 import { claimOnce, press } from "../../dom.js";
+import { replayReveal } from "../motion/anim.js";
 
 /**
  * Process tabs: one step showing at a time, a tab per step underneath named by
@@ -42,8 +43,6 @@ const config = {
 	// feel slower than this.
 	cover: 100,
 	activeClass: "is-active",
-	// The site's reveal keyframes, from the Global motion CSS.
-	reveal: /^anim-/,
 };
 
 export function initProcessTabs(root = document, { signal } = {}) {
@@ -168,18 +167,6 @@ function run(section, steps, template, signal) {
 		});
 	};
 
-	// The reveal is CSS; a step coming up again only rewinds it to the start.
-	const reveal = (step) => {
-		if (reduced) return;
-
-		for (const animation of step.getAnimations({ subtree: true })) {
-			if (!config.reveal.test(animation.animationName)) continue;
-
-			animation.currentTime = 0;
-			animation.play();
-		}
-	};
-
 	const stopImageFade = () => {
 		imageFade?.abort();
 		imageFade = null;
@@ -264,7 +251,7 @@ function run(section, steps, template, signal) {
 			});
 
 			// The first step reveals as it scrolls in, like everything else.
-			if (!first) reveal(steps[index]);
+			if (!first) replayReveal(steps[index]);
 			if (cover) fadeOut(cover);
 		};
 

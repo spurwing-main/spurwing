@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const motion = vi.hoisted(() => ({ animate: vi.fn(), inView: vi.fn() }));
+const motion = vi.hoisted(() => ({ inView: vi.fn() }));
 vi.mock("motion", () => motion);
 
 import { initCompare } from "./compare.js";
@@ -16,6 +16,8 @@ afterEach(() => {
 
 describe("pick tabs", () => {
 	beforeEach(() => {
+		window.matchMedia = vi.fn(() => ({ matches: false }));
+		Element.prototype.getAnimations = vi.fn(() => []);
 		document.body.innerHTML = `<section data-tabs><div data-tabs-list>
 			<button data-tabs-tab>One</button><button data-tabs-tab>Two</button></div>
 			<div data-tabs-panel>1</div><div data-tabs-panel>2</div></section>`;
@@ -33,6 +35,14 @@ describe("pick tabs", () => {
 		key(all("[data-tabs-tab]")[0], "ArrowLeft");
 		expect(document.activeElement).toBe(all("[data-tabs-tab]")[1]);
 		expect(all("[data-tabs-panel]")[1].hidden).toBe(false);
+	});
+
+	it("sweeps the text of a picked panel again", () => {
+		const text = document.createElement("p");
+		text.setAttribute("data-anim-done", "");
+		all("[data-tabs-panel]")[1].append(text);
+		all("[data-tabs-tab]")[1].click();
+		expect(text.hasAttribute("data-anim-done")).toBe(false);
 	});
 
 	it("leaves every panel showing when tabs and panels do not match", () => {
@@ -58,7 +68,6 @@ describe("compare", () => {
 describe("platform reel", () => {
 	const setUp = ({ mouse }) => {
 		window.matchMedia = vi.fn((query) => ({ matches: query.includes("hover") ? mouse : false }));
-		motion.animate.mockReset().mockImplementation(() => ({ stop: vi.fn(), finished: new Promise(() => {}) }));
 		motion.inView.mockReset().mockImplementation((_, enter) => {
 			enter();
 			return vi.fn();
@@ -76,24 +85,54 @@ describe("platform reel", () => {
 
 	it("moves with the arrows and loops", () => {
 		setUp({ mouse: false });
-		expect(offsets()).toEqual(["0", "1", "2", "-2", "-1"]);
+		expect(offsets()).toEqual(["0", "1", "2", "after", "after", "after", "before", "before", "-2", "-1"]);
 		document.querySelector("[data-reel-prev]").click();
 		expect(document.querySelector("[data-reel-count]").textContent).toBe("05 / 05");
-		expect(offsets()[4]).toBe("0");
+		expect(offsets()[9]).toBe("0");
 	});
+
+	it("only crosses from one end to the other out of sight", () => {
+		setUp({ mouse: false });
+		const shown = (offset) => !["before", "after"].includes(offset);
+		for (let step = 0; step < 10; step++) {
+			const before = offsets();
+			document.querySelector("[data-reel-next]").click();
+			offsets().forEach((after, i) => {
+				if (shown(before[i]) && shown(after)) expect(before[i] - after).toBe(1);
+			});
+		}
+	});
+
+	const count = () => document.querySelector("[data-reel-count]").textContent;
+	const line = () => Number(document.querySelector("[data-reel-progress]").style.transform.slice(7, -1));
 
 	it("plays by itself only with a mouse", () => {
+		vi.useFakeTimers();
 		setUp({ mouse: false });
-		expect(motion.animate).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(5000);
+		expect(count()).toBe("01 / 05");
 		setUp({ mouse: true });
-		expect(motion.animate).toHaveBeenCalled();
+		vi.advanceTimersByTime(5000);
+		expect(count()).toBe("02 / 05");
+		vi.useRealTimers();
 	});
 
-	it("waits while the pointer is over it", () => {
+	it("eases to a halt under the pointer, then carries on", () => {
+		vi.useFakeTimers();
 		setUp({ mouse: true });
-		motion.animate.mockClear();
+		vi.advanceTimersByTime(2000);
+		const held = line();
 		document.querySelector("[data-reel]").dispatchEvent(new Event("pointerenter"));
-		document.querySelector("[data-reel-next]").click();
-		expect(motion.animate).not.toHaveBeenCalled();
+		vi.advanceTimersByTime(100);
+		expect(line()).toBeGreaterThan(held);
+		vi.advanceTimersByTime(3000);
+		const resting = line();
+		vi.advanceTimersByTime(5000);
+		expect(line()).toBe(resting);
+		expect(count()).toBe("01 / 05");
+		document.querySelector("[data-reel]").dispatchEvent(new Event("pointerleave"));
+		vi.advanceTimersByTime(4000);
+		expect(count()).toBe("02 / 05");
+		vi.useRealTimers();
 	});
 });

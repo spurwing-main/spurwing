@@ -143,6 +143,9 @@ function guard() {
 		const since = revealedAt.get(element);
 
 		if (since === undefined || now - since < SETTLED_MS) return false;
+		// An image waits for its file before it fades, and image-fade.js makes
+		// sure that wait ends.
+		if (element.matches("img")) return false;
 
 		// A group is never animated itself, only its children are. Reading the
 		// group's own opacity would always answer 1 and miss a whole section
@@ -227,6 +230,25 @@ function startObserver(root) {
 	below.forEach((element) => observer.observe(element));
 }
 
+/**
+ * Plays the text reveal inside an element again, for a tab or step that comes
+ * back up. The reveal is CSS, so this only rewinds it, and takes off the mark
+ * a finished sweep leaves: that mark drops the mask the sweep needs.
+ */
+export function replayReveal(element) {
+	if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+	for (const done of element.querySelectorAll("[data-anim-done]")) done.removeAttribute("data-anim-done");
+
+	for (const animation of element.getAnimations({ subtree: true })) {
+		// The site's reveal keyframes, from the Global motion CSS.
+		if (!/^anim-/.test(animation.animationName)) continue;
+
+		animation.currentTime = 0;
+		animation.play();
+	}
+}
+
 export function initAnim(root = document, { signal } = {}) {
 	if (isAuthoringSurface()) return;
 
@@ -243,10 +265,12 @@ export function initAnim(root = document, { signal } = {}) {
 	// A finished sweep would keep its mask, and a mask clips to the element's
 	// box: a tagline trimmed to its cap height (text-box) loses the top pixel of
 	// its letters. Marking the element done lets the CSS drop the mask.
+	// A sweep whose delay changes before it plays also reports an end, at 0: that
+	// one has not swept yet.
 	root.addEventListener(
 		"animationend",
 		(event) => {
-			if (event.animationName === "anim-shimmer") event.target.setAttribute("data-anim-done", "");
+			if (event.animationName === "anim-shimmer" && event.elapsedTime !== 0) event.target.setAttribute("data-anim-done", "");
 		},
 		{ signal },
 	);
